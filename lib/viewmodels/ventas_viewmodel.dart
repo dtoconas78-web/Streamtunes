@@ -4,6 +4,23 @@ import 'package:streamtunes_demo/models/movimiento.dart';
 import 'package:streamtunes_demo/utils/comision.dart';
 import 'package:streamtunes_demo/utils/reloj.dart';
 
+/// Qué movimientos muestra la pantalla de Ventas y donaciones.
+enum FiltroMovimiento {
+  todos('Todos'),
+  ventas('Ventas'),
+  donaciones('Donaciones');
+
+  const FiltroMovimiento(this.etiqueta);
+
+  final String etiqueta;
+
+  bool incluye(Movimiento m) => switch (this) {
+    FiltroMovimiento.todos => true,
+    FiltroMovimiento.ventas => m.tipo == TipoMovimiento.venta,
+    FiltroMovimiento.donaciones => m.tipo == TipoMovimiento.donacion,
+  };
+}
+
 // Ventas y donaciones del artista. Los movimientos viven en el
 // [RepositorioMovimientos] inyectado, que es observable: este VM se suscribe
 // UNA SOLA VEZ en el constructor y reemite los cambios, así que una compra
@@ -25,6 +42,10 @@ class VentasViewModel extends ChangeNotifier {
   // Vista de solo lectura: los movimientos se agregan con [registrarVenta] /
   // [registrarDonacion] (o desde otros VMs vía el repo, que notifica).
   List<Movimiento> get movimientos => _repositorio.movimientos;
+
+  /// Los movimientos que pasan [filtro], del más reciente al más viejo.
+  List<Movimiento> movimientosRecientes(FiltroMovimiento filtro) =>
+      movimientos.where(filtro.incluye).toList().reversed.toList();
   double get totalVentas => _sumar(TipoMovimiento.venta, (m) => m.monto);
 
   double get totalDonaciones => _sumar(TipoMovimiento.donacion, (m) => m.monto);

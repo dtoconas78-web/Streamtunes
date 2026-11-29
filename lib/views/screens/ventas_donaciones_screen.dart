@@ -5,6 +5,7 @@ import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/comision.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
+import 'package:streamtunes_demo/viewmodels/ventas_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
@@ -16,7 +17,7 @@ class VentasDonacionesScreen extends StatefulWidget {
 }
 
 class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
-  String filtro = 'Todos';
+  FiltroMovimiento _filtro = FiltroMovimiento.todos;
 
   @override
   Widget build(BuildContext context) {
@@ -34,18 +35,7 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
       body: ListenableBuilder(
         listenable: ventasViewModel,
         builder: (context, _) {
-          final lista = ventasViewModel.movimientos
-              .where(
-                (m) =>
-                    filtro == 'Todos' ||
-                    m.tipo ==
-                        (filtro == 'Ventas'
-                            ? TipoMovimiento.venta
-                            : TipoMovimiento.donacion),
-              )
-              .toList()
-              .reversed
-              .toList();
+          final lista = ventasViewModel.movimientosRecientes(_filtro);
           return Column(
             children: [
               Padding(
@@ -93,16 +83,18 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
                   spacing: 8,
                   runSpacing: 4,
                   children: [
-                    for (final nombre in ['Todos', 'Ventas', 'Donaciones'])
+                    for (final filtro in FiltroMovimiento.values)
                       ChoiceChip(
-                        label: Text(nombre),
-                        selected: filtro == nombre,
+                        label: Text(filtro.etiqueta),
+                        selected: _filtro == filtro,
                         showCheckmark: false,
                         labelStyle: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: filtro == nombre ? Colors.black : Colors.white,
+                          color: _filtro == filtro
+                              ? Colors.black
+                              : Colors.white,
                         ),
-                        onSelected: (_) => setState(() => filtro = nombre),
+                        onSelected: (_) => setState(() => _filtro = filtro),
                       ),
                   ],
                 ),
