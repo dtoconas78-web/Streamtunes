@@ -25,35 +25,19 @@ class VentasViewModel extends ChangeNotifier {
   // Vista de solo lectura: los movimientos se agregan con [registrarVenta] /
   // [registrarDonacion] (o desde otros VMs vía el repo, que notifica).
   List<Movimiento> get movimientos => _repositorio.movimientos;
-  double get totalVentas {
-    double total = 0;
-    for (final m in _repositorio.movimientos) {
-      if (m.tipo == TipoMovimiento.venta) {
-        total += m.monto;
-      }
-    }
-    return total;
-  }
+  double get totalVentas => _sumar(TipoMovimiento.venta, (m) => m.monto);
 
-  double get totalDonaciones {
-    double total = 0;
-    for (final m in _repositorio.movimientos) {
-      if (m.tipo == TipoMovimiento.donacion) {
-        total += m.monto;
-      }
-    }
-    return total;
-  }
+  double get totalDonaciones => _sumar(TipoMovimiento.donacion, (m) => m.monto);
 
   /// Comisión de StreamTunes sobre las ventas de entradas (las donaciones
   /// no tienen).
-  double get totalComisiones {
-    double total = 0;
-    for (final m in _repositorio.movimientos) {
-      if (m.tipo == TipoMovimiento.venta) total += m.comision;
-    }
-    return total;
-  }
+  double get totalComisiones => _sumar(TipoMovimiento.venta, (m) => m.comision);
+
+  // Suma [valor] de los movimientos del [tipo] indicado.
+  double _sumar(TipoMovimiento tipo, double Function(Movimiento) valor) =>
+      _repositorio.movimientos
+          .where((m) => m.tipo == tipo)
+          .fold<double>(0, (suma, m) => suma + valor(m));
 
   /// Lo que recibe el artista por entradas: [totalVentas] (lo que pagaron
   /// los fans) menos [totalComisiones].

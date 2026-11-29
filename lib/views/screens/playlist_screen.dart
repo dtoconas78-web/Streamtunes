@@ -18,14 +18,8 @@ class PlaylistScreen extends StatelessWidget {
 
   const PlaylistScreen({super.key, required this.playlist});
 
-  // Ids de la playlist -> índices en el catálogo (para reproducir la cola).
-  List<int> _indicesDe(Playlist p) => [
-    for (final id in p.cancionIds)
-      catalogo.canciones.indexWhere((c) => c.id == id),
-  ].where((i) => i >= 0).toList();
-
   void _reproducirDesde(Playlist p, int posicion) {
-    final indices = _indicesDe(p);
+    final indices = catalogo.indicesDe(p.cancionIds);
     if (indices.isEmpty) return;
     reproductor.reproducirCola(indices, inicio: posicion);
   }
@@ -153,7 +147,7 @@ class PlaylistScreen extends StatelessWidget {
       listenable: playlistsViewModel,
       builder: (context, _) {
         final p = playlistsViewModel.porId(playlist.id) ?? playlist;
-        final indices = _indicesDe(p);
+        final indices = catalogo.indicesDe(p.cancionIds);
         return Scaffold(
           appBar: AppBar(
             title: Text(p.nombre),

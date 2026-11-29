@@ -72,4 +72,12 @@ void main() {
     expect(ids.toSet().length, ids.length);
     expect(ids.where((id) => id.startsWith('album-publicado-')).length, 2);
   });
+
+  test('indicesDe respeta el orden y descarta ids que no están', () {
+    final c = CatalogoViewModel(repositorio: RepositorioCatalogoMemoria());
+    final primero = c.canciones.first.id;
+    final segundo = c.canciones[1].id;
+
+    expect(c.indicesDe([segundo, 'no-existe', primero]), [1, 0]);
+  });
 }

@@ -13,15 +13,9 @@ class AlbumScreen extends StatelessWidget {
 
   const AlbumScreen({super.key, required this.album});
 
-  // Ids del álbum -> posiciones actuales en el catálogo.
-  List<int> _indicesDelAlbum() => [
-    for (final id in album.cancionIds)
-      catalogo.canciones.indexWhere((c) => c.id == id),
-  ].where((i) => i >= 0).toList();
-
   @override
   Widget build(BuildContext context) {
-    final indices = _indicesDelAlbum();
+    final indices = catalogo.indicesDe(album.cancionIds);
     return Scaffold(
       appBar: AppBar(
         title: Text(album.titulo),

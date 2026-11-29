@@ -36,6 +36,13 @@ class CatalogoViewModel extends ChangeNotifier {
   List<Cancion> get canciones => _repositorio.canciones;
   List<Album> get albumes => _repositorio.albumes;
 
+  /// Posiciones en [canciones] de cada id de [cancionIds], en el mismo orden.
+  /// Los ids que ya no están en el catálogo se descartan.
+  List<int> indicesDe(List<String> cancionIds) =>
+      [for (final id in cancionIds) canciones.indexWhere((c) => c.id == id)]
+          .where((i) => i >= 0)
+          .toList();
+
   // Publica canciones nuevas (sueltas o como álbum). No se notifica acá: el
   // repo ya notificó y este VM reemite por la suscripción (una notificación
   // por cambio real del repo). Devuelve el id del álbum creado (null si son
