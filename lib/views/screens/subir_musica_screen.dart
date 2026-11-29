@@ -13,6 +13,7 @@ import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/seccion_audio.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
+import 'package:streamtunes_demo/views/widgets/texto_error_campo.dart';
 
 // Pantalla Subir música: una canción suelta o un álbum.
 class SubirMusicaScreen extends StatefulWidget {
@@ -214,29 +215,6 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
     Navigator.pop(context);
   }
 
-  Widget _tituloSeccion(String texto) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
-        texto,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-      ),
-    );
-  }
-
-  Widget _error(String texto) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 12, top: 6),
-      child: Text(
-        texto,
-        style: TextStyle(
-          fontSize: 12,
-          color: Theme.of(context).colorScheme.error,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     // No deja salir de la pantalla mientras se está subiendo.
@@ -281,7 +259,7 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
                     ),
                     const SizedBox(height: 28),
 
-                    _tituloSeccion(_esAlbum ? 'Canciones del álbum' : 'Audio'),
+                    _TituloSeccion(_esAlbum ? 'Canciones del álbum' : 'Audio'),
                     _esAlbum
                         ? AudioAlbum(
                             pistas: _pistas,
@@ -294,7 +272,7 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
                             onQuitar: () => _quitarPista(0),
                           ),
                     if (_errorAudio)
-                      _error(
+                      TextoErrorCampo(
                         _esAlbum
                             ? 'Sumá al menos 2 canciones'
                             : 'Seleccioná el archivo de audio',
@@ -308,7 +286,7 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
                     ),
                     const SizedBox(height: 28),
 
-                    _tituloSeccion('Portada'),
+                    const _TituloSeccion('Portada'),
                     Wrap(
                       spacing: 12,
                       runSpacing: 12,
@@ -397,7 +375,7 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
                     ),
                     const SizedBox(height: 28),
 
-                    _tituloSeccion('Datos'),
+                    const _TituloSeccion('Datos'),
                     TextFormField(
                       controller: _tituloCtrl,
                       maxLength: 60,
@@ -497,6 +475,23 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _TituloSeccion extends StatelessWidget {
+  const _TituloSeccion(this.texto);
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        texto,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
       ),
     );
   }

@@ -44,20 +44,20 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
                   children: [
                     Expanded(
                       // Lo que recibe el artista (ya sin la comisión).
-                      child: _tarjetaTotal(
-                        'Entradas (neto)',
-                        ventasViewModel.netoVentas,
-                        colorAcento,
-                        Icons.confirmation_number,
+                      child: _TarjetaTotal(
+                        titulo: 'Entradas (neto)',
+                        monto: ventasViewModel.netoVentas,
+                        color: colorAcento,
+                        icono: Icons.confirmation_number,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _tarjetaTotal(
-                        'Donaciones',
-                        ventasViewModel.totalDonaciones,
-                        colorMagenta,
-                        Icons.favorite,
+                      child: _TarjetaTotal(
+                        titulo: 'Donaciones',
+                        monto: ventasViewModel.totalDonaciones,
+                        color: colorMagenta,
+                        icono: Icons.favorite,
                       ),
                     ),
                   ],
@@ -156,36 +156,52 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
   }
 }
 
-Widget _tarjetaTotal(String titulo, double monto, Color color, IconData icono) {
-  return Tarjeta(
-    margin: EdgeInsets.zero,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          PortadaCuadrada(
-            color: color,
-            tamano: 36,
-            icono: icono,
-            tamanoIcono: 20,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            titulo,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            formatearPrecio(monto),
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+// Tarjeta con un total (entradas o donaciones) en la parte de arriba.
+class _TarjetaTotal extends StatelessWidget {
+  const _TarjetaTotal({
+    required this.titulo,
+    required this.monto,
+    required this.color,
+    required this.icono,
+  });
+
+  final String titulo;
+  final double monto;
+  final Color color;
+  final IconData icono;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tarjeta(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PortadaCuadrada(
               color: color,
+              tamano: 36,
+              icono: icono,
+              tamanoIcono: 20,
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            Text(
+              titulo,
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              formatearPrecio(monto),
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -8,6 +8,7 @@ import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
+import 'package:streamtunes_demo/views/widgets/texto_error_campo.dart';
 
 // Pantalla Solicitar verificación: datos, documento y cuenta de cobro.
 class SolicitudVerificacionScreen extends StatefulWidget {
@@ -60,18 +61,6 @@ class _SolicitudVerificacionScreenState
   }
 
   // Texto de error en rojo para los campos personalizados (documento y términos).
-  Widget _error(String texto) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 12, top: 6),
-      child: Text(
-        texto,
-        style: TextStyle(
-          fontSize: 12,
-          color: Theme.of(context).colorScheme.error,
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +185,7 @@ class _SolicitudVerificacionScreenState
                                     },
                             ),
                           ),
-                          if (campo.hasError) _error(campo.errorText!),
+                          if (campo.hasError) TextoErrorCampo(campo.errorText!),
                         ],
                       );
                     },
@@ -260,7 +249,7 @@ class _SolicitudVerificacionScreenState
                           style: TextStyle(fontSize: 13),
                         ),
                       ),
-                      if (campo.hasError) _error(campo.errorText!),
+                      if (campo.hasError) TextoErrorCampo(campo.errorText!),
                     ],
                   ),
                 ),
