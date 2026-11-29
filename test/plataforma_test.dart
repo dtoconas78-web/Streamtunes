@@ -27,12 +27,12 @@ void main() {
       expect(vm.reproduccionAutomatica, isTrue);
     });
 
-    test('setNotificaciones(true) actualiza el getter y notifica una vez', () {
+    test('cambiarReproduccionAutomatica(false) actualiza el getter y notifica una vez', () {
       final vm = ConfiguracionViewModel();
       var notificaciones = 0;
       vm.addListener(() => notificaciones++);
-      vm.setNotificaciones(true);
-      expect(vm.notificaciones, isTrue);
+      vm.cambiarReproduccionAutomatica(false);
+      expect(vm.reproduccionAutomatica, isFalse);
       expect(notificaciones, 1);
     });
   });
