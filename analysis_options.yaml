@@ -36,6 +36,8 @@ linter:
     - prefer_single_quotes # comillas simples uniformes en el código
     - always_declare_return_types # return types explícitos en toda función
     - unawaited_futures # futures intencionalmente no esperadas van con unawaited()
+    - directives_ordering # imports en grupos (dart:, package:, relativos) y en orden alfabético
+    - prefer_const_constructors # avisa cuando falta un const (flutter_lints 5+ ya no lo trae)
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

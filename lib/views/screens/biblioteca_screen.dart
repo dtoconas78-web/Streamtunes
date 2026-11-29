@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/views/widgets/boton_perfil.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
@@ -110,7 +110,7 @@ class BibliotecaScreen extends StatelessWidget {
               for (final artista in seguimientoViewModel.seguidos)
                 Tarjeta(
                   child: ListTile(
-                    leading: PortadaCuadrada(
+                    leading: const PortadaCuadrada(
                       color: colorAcento,
                       icono: Icons.person,
                     ),

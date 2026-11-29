@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/views/widgets/estado_verificacion_ui.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
-import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 import 'package:streamtunes_demo/views/widgets/quien_te_banca.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
+import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 import 'package:streamtunes_demo/views/widgets/tu_musica_en_numeros.dart';
 
 // Perfil del artista con tabs y lista de canciones.
@@ -52,8 +52,8 @@ class _PerfilArtistaScreenState extends State<PerfilArtistaScreen>
             tooltip: 'Ventas y donaciones',
             onPressed: () => irA(context, Rutas.ventas),
           ),
-          IconButton(
-            icon: const Icon(Icons.logout, color: colorAcento),
+          const IconButton(
+            icon: Icon(Icons.logout, color: colorAcento),
             tooltip: 'Cerrar sesión',
             onPressed: cerrarSesion,
           ),

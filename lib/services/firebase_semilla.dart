@@ -1,5 +1,5 @@
-import 'package:streamtunes_demo/data/services/datos_ejemplo.dart' as datos;
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
+import 'package:streamtunes_demo/data/services/datos_ejemplo.dart' as datos;
 
 /// Resultado de poblar la semilla: cuántos documentos se escribieron por
 /// colección (vacío = ya había datos y no se tocó nada).

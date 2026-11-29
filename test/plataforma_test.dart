@@ -10,7 +10,7 @@ import 'package:streamtunes_demo/views/screens/configuracion_screen.dart';
 void main() {
   group('Capacidades', () {
     test('notificacionesDisponibles devuelve false (sin mecanismo)', () {
-      expect(Capacidades().notificacionesDisponibles, isFalse);
+      expect(const Capacidades().notificacionesDisponibles, isFalse);
     });
   });
 

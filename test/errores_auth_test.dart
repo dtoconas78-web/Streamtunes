@@ -36,7 +36,7 @@ void main() {
 
   test('GoogleSignInException cancelado conserva su mensaje', () {
     final msg = descripcionErrorAuth(
-      GoogleSignInException(code: GoogleSignInExceptionCode.canceled),
+      const GoogleSignInException(code: GoogleSignInExceptionCode.canceled),
     );
     expect(msg, contains('Cancelaste el ingreso con Google'));
   });

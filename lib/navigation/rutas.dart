@@ -16,8 +16,8 @@ import 'package:streamtunes_demo/views/screens/registro_screen.dart';
 import 'package:streamtunes_demo/views/screens/reproductor_screen.dart';
 import 'package:streamtunes_demo/views/screens/solicitud_verificacion_screen.dart';
 import 'package:streamtunes_demo/views/screens/subir_musica_screen.dart';
-import 'package:streamtunes_demo/views/screens/verificacion_screen.dart';
 import 'package:streamtunes_demo/views/screens/ventas_donaciones_screen.dart';
+import 'package:streamtunes_demo/views/screens/verificacion_screen.dart';
 
 // Nombres de ruta de toda la app, en un solo lugar.
 class Rutas {

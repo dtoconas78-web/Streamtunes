@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/viewmodels/perfil_viewmodel.dart';
-import 'package:streamtunes_demo/views/widgets/estado_verificacion_ui.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
+import 'package:streamtunes_demo/views/widgets/estado_verificacion_ui.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
 // Pantalla Verificación: muestra una vista distinta según el estado.
@@ -31,9 +31,9 @@ class VerificacionScreen extends StatelessWidget {
                   titulo: 'Verificá tu perfil',
                   mensaje: 'Para publicar conciertos y cobrar entradas necesitamos confirmar tu identidad y dónde vas a cobrar. Subir música sigue siendo libre.',
                   hijos: [
-                    Tarjeta(
+                    const Tarjeta(
                       margin: EdgeInsets.zero,
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.all(16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

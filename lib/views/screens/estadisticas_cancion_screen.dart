@@ -177,7 +177,7 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
                 Expanded(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10),
-                    child: LinearProgressIndicator(
+                    child: const LinearProgressIndicator(
                       value: 0.68,
                       backgroundColor: colorTarjeta,
                       color: colorAcento,

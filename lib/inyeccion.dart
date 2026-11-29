@@ -2,41 +2,50 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
-import 'package:streamtunes_demo/data/services/datos_ejemplo.dart' as datos;
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
+import 'package:streamtunes_demo/data/playlists_dao.dart';
 import 'package:streamtunes_demo/data/repositorio_artistas.dart';
 import 'package:streamtunes_demo/data/repositorio_artistas_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_catalogo.dart';
+import 'package:streamtunes_demo/data/repositorio_catalogo_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_ciudad.dart';
 import 'package:streamtunes_demo/data/repositorio_configuracion.dart';
-import 'package:streamtunes_demo/data/repositorio_foto_perfil.dart';
-import 'package:streamtunes_demo/data/repositorio_metricas.dart';
-import 'package:streamtunes_demo/data/reproducciones_dao.dart';
-import 'package:streamtunes_demo/data/repositorio_catalogo_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_entradas.dart';
 import 'package:streamtunes_demo/data/repositorio_entradas_firestore.dart';
+import 'package:streamtunes_demo/data/repositorio_foto_perfil.dart';
+import 'package:streamtunes_demo/data/repositorio_metricas.dart';
 import 'package:streamtunes_demo/data/repositorio_movimientos.dart';
 import 'package:streamtunes_demo/data/repositorio_movimientos_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_playlists.dart';
-import 'package:streamtunes_demo/data/repositorio_portadas.dart';
-import 'package:streamtunes_demo/data/playlists_dao.dart';
 import 'package:streamtunes_demo/data/repositorio_playlists_sqlite.dart';
+import 'package:streamtunes_demo/data/repositorio_portadas.dart';
 import 'package:streamtunes_demo/data/repositorio_seguimiento.dart';
 import 'package:streamtunes_demo/data/repositorio_seguimiento_preferencias.dart';
+import 'package:streamtunes_demo/data/reproducciones_dao.dart';
+import 'package:streamtunes_demo/data/services/datos_ejemplo.dart' as datos;
 import 'package:streamtunes_demo/models/artista.dart';
 import 'package:streamtunes_demo/models/usuario.dart';
 import 'package:streamtunes_demo/plataforma/plataforma.dart';
+import 'package:streamtunes_demo/services/almacen_fotos.dart';
 import 'package:streamtunes_demo/services/audio/motor_audio_service.dart';
 import 'package:streamtunes_demo/services/audio/sincronizador_audio.dart';
-import 'package:streamtunes_demo/services/almacen_fotos.dart';
 import 'package:streamtunes_demo/services/auth_service.dart';
 import 'package:streamtunes_demo/services/aviso_donaciones.dart';
 import 'package:streamtunes_demo/services/firebase_auth_service.dart';
 import 'package:streamtunes_demo/services/firebase_inicial.dart';
 import 'package:streamtunes_demo/services/firebase_semilla.dart';
+import 'package:streamtunes_demo/services/fuente_conectividad.dart';
 import 'package:streamtunes_demo/services/fuente_de_fotos.dart';
 import 'package:streamtunes_demo/services/fuente_image_picker.dart';
+import 'package:streamtunes_demo/services/gestor_ciclo_vida.dart';
 import 'package:streamtunes_demo/services/persistencia_local.dart';
+import 'package:streamtunes_demo/services/servicio_conectividad.dart';
+import 'package:streamtunes_demo/services/servicio_notificaciones.dart';
+import 'package:streamtunes_demo/services/servicio_recordatorios.dart';
+import 'package:streamtunes_demo/services/sincronizacion_metricas.dart';
+import 'package:streamtunes_demo/services/tareas_segundo_plano.dart';
+import 'package:streamtunes_demo/services/tareas_segundo_plano_workmanager.dart';
+import 'package:streamtunes_demo/utils/reloj.dart';
 import 'package:streamtunes_demo/viewmodels/auth_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/catalogo_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/configuracion_viewmodel.dart';
@@ -47,17 +56,8 @@ import 'package:streamtunes_demo/viewmodels/perfil_oyente_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/perfil_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/playlists_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
-import 'package:streamtunes_demo/utils/reloj.dart';
 import 'package:streamtunes_demo/viewmodels/seguimiento_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/ventas_viewmodel.dart';
-import 'package:streamtunes_demo/services/fuente_conectividad.dart';
-import 'package:streamtunes_demo/services/gestor_ciclo_vida.dart';
-import 'package:streamtunes_demo/services/servicio_conectividad.dart';
-import 'package:streamtunes_demo/services/servicio_notificaciones.dart';
-import 'package:streamtunes_demo/services/servicio_recordatorios.dart';
-import 'package:streamtunes_demo/services/sincronizacion_metricas.dart';
-import 'package:streamtunes_demo/services/tareas_segundo_plano.dart';
-import 'package:streamtunes_demo/services/tareas_segundo_plano_workmanager.dart';
 
 /// Raíz de composición de la app: acá se arma UNA SOLA VEZ qué
 /// implementaciones concretas reciben los servicios y ViewModels (inyección de
@@ -260,7 +260,7 @@ Future<void> _sembrar() async {
 
 // Reloj inyectado en los VMs que sellan fechas de lógica de negocio
 // (movimientos económicos). En tests se puede inyectar un RelojFijo.
-final Reloj reloj = RelojDelSistema();
+final Reloj reloj = const RelojDelSistema();
 
 // Capacidades y políticas de la app (ver lib/plataforma/plataforma.dart):
 // un solo lugar para saber qué está implementado y qué se le explica al

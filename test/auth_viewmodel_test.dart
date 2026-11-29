@@ -33,7 +33,7 @@ class _AuthServiceFalso implements AuthService {
   }) async => Usuario(id: 'fake-reg', nombre: nombre, email: email, rol: rol);
 
   @override
-  Future<Usuario> crearInvitado() async => Usuario(
+  Future<Usuario> crearInvitado() async => const Usuario(
     id: 'fake-invitado',
     nombre: 'Invitado',
     email: '',
@@ -150,7 +150,7 @@ class _AuthServiceFallaPrimero implements AuthService {
   }) async => Usuario(id: 'ok-r', nombre: nombre, email: email, rol: rol);
 
   @override
-  Future<Usuario> crearInvitado() async => Usuario(
+  Future<Usuario> crearInvitado() async => const Usuario(
     id: 'ok-i',
     nombre: 'Invitado',
     email: '',
@@ -186,8 +186,12 @@ class _AuthServiceCierreFalla implements AuthService {
   }) async => Usuario(id: 'x', nombre: nombre, email: email, rol: rol);
 
   @override
-  Future<Usuario> crearInvitado() async =>
-      Usuario(id: 'x', nombre: 'Invitado', email: '', rol: RolUsuario.invitado);
+  Future<Usuario> crearInvitado() async => const Usuario(
+    id: 'x',
+    nombre: 'Invitado',
+    email: '',
+    rol: RolUsuario.invitado,
+  );
 
   @override
   Future<void> cerrarSesion() async {
@@ -292,7 +296,7 @@ void main() {
       expect(vm.estaLogueado, isFalse);
 
       servicio.completar(
-        Usuario(
+        const Usuario(
           id: 'u1',
           nombre: 'Ana',
           email: 'a@b.com',
@@ -370,7 +374,7 @@ void main() {
       expect(vm.estaLogueado, isFalse);
 
       servicio.completar(
-        Usuario(
+        const Usuario(
           id: 'u1',
           nombre: 'Ana',
           email: 'a@b.com',
@@ -390,7 +394,12 @@ void main() {
     final servicio = _AuthServiceCierreFalla();
     final vm = AuthViewModel(servicio: servicio);
     vm.login(
-      Usuario(id: 'x', nombre: 'X', email: 'x@b.com', rol: RolUsuario.oyente),
+      const Usuario(
+        id: 'x',
+        nombre: 'X',
+        email: 'x@b.com',
+        rol: RolUsuario.oyente,
+      ),
     );
 
     Object? errorNoGestionado;

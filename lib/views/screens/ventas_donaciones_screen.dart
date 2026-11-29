@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:streamtunes_demo/navigation/navegacion.dart';
-import 'package:streamtunes_demo/models/movimiento.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
+import 'package:streamtunes_demo/models/movimiento.dart';
+import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/comision.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
@@ -24,8 +24,8 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
       appBar: AppBar(
         title: const Text('Ventas y donaciones'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout, color: colorAcento),
+          const IconButton(
+            icon: Icon(Icons.logout, color: colorAcento),
             tooltip: 'Cerrar sesión',
             onPressed: cerrarSesion,
           ),

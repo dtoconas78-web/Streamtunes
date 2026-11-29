@@ -124,12 +124,12 @@ void main() {
     });
 
     test('Album: ida y vuelta, cancionIds como lista de Strings', () {
-      final a = Album(
+      final a = const Album(
         id: 'a1',
         titulo: 'Postales',
         anio: '2024',
         colorPortada: 123,
-        cancionIds: const ['c1', 'c2'],
+        cancionIds: ['c1', 'c2'],
       );
       final deVuelta = Album.fromMap(a.toMap(), id: a.id);
       expect(deVuelta.id, 'a1');
@@ -138,7 +138,7 @@ void main() {
     });
 
     test('Artista: ida y vuelta', () {
-      final a = Artista(id: 'mateo-cabral', nombre: 'Mateo Cabral');
+      final a = const Artista(id: 'mateo-cabral', nombre: 'Mateo Cabral');
       final deVuelta = Artista.fromMap(a.toMap(), id: a.id);
       expect(deVuelta.id, 'mateo-cabral');
       expect(deVuelta.nombre, 'Mateo Cabral');

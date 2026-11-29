@@ -19,7 +19,7 @@ void main() {
   );
 
   test('toMap entrega una copia: modificarla no cambia el álbum', () {
-    final album = Album(
+    final album = const Album(
       id: 'a',
       titulo: 'T',
       anio: '2026',
@@ -38,7 +38,7 @@ void main() {
       colorPortada: 0,
       cancionIds: ['x'],
     );
-    final b = Album(
+    final b = const Album(
       id: 'a',
       titulo: 'T',
       anio: '2026',

@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/playlist.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/views/widgets/boton_modo_reproduccion.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
@@ -186,7 +186,7 @@ class PlaylistScreen extends StatelessWidget {
               // Encabezado: portada, nombre, cantidad y acciones.
               Row(
                 children: [
-                  PortadaCuadrada(
+                  const PortadaCuadrada(
                     color: colorAcento,
                     tamano: 110,
                     radio: 14,

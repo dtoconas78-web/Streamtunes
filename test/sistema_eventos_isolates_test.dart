@@ -239,7 +239,7 @@ void main() {
           colorPortada: 0xFFFF5500,
         );
         await tester.pumpWidget(
-          MaterialApp(home: EstadisticasCancionScreen(cancion: cancion)),
+          const MaterialApp(home: EstadisticasCancionScreen(cancion: cancion)),
         );
 
         expect(find.text(formatearMiles(1000)), findsOneWidget);

@@ -11,7 +11,7 @@ InputDecoration decoracionCampo(String etiqueta) {
     labelText: etiqueta,
     filled: true,
     fillColor: colorTarjeta,
-    border: OutlineInputBorder(
+    border: const OutlineInputBorder(
       borderRadius: radioTarjeta,
       borderSide: BorderSide.none,
     ),
@@ -24,13 +24,13 @@ final ThemeData temaApp = ThemeData.dark().copyWith(
   scaffoldBackgroundColor: colorFondo,
   appBarTheme: const AppBarTheme(backgroundColor: colorFondo, elevation: 0),
   // Tarjetas: fondo oscuro, esquinas de 12, sin sombra (estilo plano).
-  cardTheme: CardThemeData(
+  cardTheme: const CardThemeData(
     color: colorTarjeta,
     elevation: 0,
     shape: RoundedRectangleBorder(borderRadius: radioTarjeta),
   ),
   // Campos de formulario: misma decoración que decoracionCampo().
-  inputDecorationTheme: InputDecorationThemeData(
+  inputDecorationTheme: const InputDecorationThemeData(
     filled: true,
     fillColor: colorTarjeta,
     border: OutlineInputBorder(
@@ -38,16 +38,16 @@ final ThemeData temaApp = ThemeData.dark().copyWith(
       borderSide: BorderSide.none,
     ),
   ),
-  chipTheme: ChipThemeData(
+  chipTheme: const ChipThemeData(
     backgroundColor: colorTarjeta,
     selectedColor: colorAcento,
     side: BorderSide.none,
-    shape: const StadiumBorder(),
+    shape: StadiumBorder(),
   ),
   // Hojas inferiores (elegir rol, cantidad de entradas, etc.).
-  bottomSheetTheme: BottomSheetThemeData(
+  bottomSheetTheme: const BottomSheetThemeData(
     backgroundColor: colorTarjeta,
-    shape: const RoundedRectangleBorder(
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
   ),
