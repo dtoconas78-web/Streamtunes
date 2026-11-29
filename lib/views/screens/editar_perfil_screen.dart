@@ -8,14 +8,14 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
 
 // Pantalla Editar perfil: foto, nombre, país y "sobre mí".
-class PantallaEditarPerfil extends StatefulWidget {
-  const PantallaEditarPerfil({super.key});
+class EditarPerfilScreen extends StatefulWidget {
+  const EditarPerfilScreen({super.key});
 
   @override
-  State<PantallaEditarPerfil> createState() => _PantallaEditarPerfilState();
+  State<EditarPerfilScreen> createState() => _EditarPerfilScreenState();
 }
 
-class _PantallaEditarPerfilState extends State<PantallaEditarPerfil> {
+class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nombreCtrl = TextEditingController(
     text: perfil.nombre,

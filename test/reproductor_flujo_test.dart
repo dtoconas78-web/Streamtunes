@@ -39,7 +39,7 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    expect(find.byType(PantallaReproductor), findsOneWidget);
+    expect(find.byType(ReproductorScreen), findsOneWidget);
     expect(find.text('Reproduciendo'), findsOneWidget);
 
     // Controles dentro del reproductor grande.
@@ -51,7 +51,7 @@ void main() {
     // Cerrar el reproductor grande: vuelve el mini-player.
     await tester.tap(find.byIcon(Icons.keyboard_arrow_down));
     await tester.pumpAndSettle();
-    expect(find.byType(PantallaReproductor), findsNothing);
+    expect(find.byType(ReproductorScreen), findsNothing);
     expect(reproductor.pantallaCompletaAbierta, isFalse);
 
     // Frenar el reloj global para no terminar el test con timers pendientes.

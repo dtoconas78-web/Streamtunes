@@ -7,8 +7,8 @@ import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
 // Perfil del oyente: datos de la cuenta y resumen de su actividad
 // (playlists, artistas y álbumes seguidos, entradas).
-class PantallaPerfilOyente extends StatelessWidget {
-  const PantallaPerfilOyente({super.key});
+class PerfilOyenteScreen extends StatelessWidget {
+  const PerfilOyenteScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

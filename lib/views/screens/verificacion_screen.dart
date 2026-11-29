@@ -8,8 +8,8 @@ import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
 // Pantalla Verificación: muestra una vista distinta según el estado.
-class PantallaVerificacion extends StatelessWidget {
-  const PantallaVerificacion({super.key});
+class VerificacionScreen extends StatelessWidget {
+  const VerificacionScreen({super.key});
 
   void _abrirFormulario(BuildContext context) {
     irA(context, Rutas.solicitudVerificacion);

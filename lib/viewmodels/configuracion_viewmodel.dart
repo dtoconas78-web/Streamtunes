@@ -89,13 +89,13 @@ class ConfiguracionViewModel extends ChangeNotifier {
     }
   }
 
-  void setReproduccionAutomatica(bool v) {
+  void cambiarReproduccionAutomatica(bool v) {
     if (_reproduccionAutomatica == v) return;
     _reproduccionAutomatica = v;
     notifyListeners();
   }
 
-  void setModoAleatorioPorDefecto(bool v) {
+  void cambiarModoAleatorioPorDefecto(bool v) {
     if (_modoAleatorioPorDefecto == v) return;
     _modoAleatorioPorDefecto = v;
     notifyListeners();

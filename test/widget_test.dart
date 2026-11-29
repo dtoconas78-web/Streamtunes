@@ -124,7 +124,7 @@ void main() {
       // "Perfil" abre la pantalla de perfil del oyente.
       await tester.tap(find.text('Perfil'));
       await tester.pumpAndSettle();
-      expect(find.byType(PantallaPerfilOyente), findsOneWidget);
+      expect(find.byType(PerfilOyenteScreen), findsOneWidget);
       expect(find.text('ana@example.com'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();

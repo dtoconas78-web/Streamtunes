@@ -9,16 +9,16 @@ import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
 
 // Pantalla Solicitar verificación: datos, documento y cuenta de cobro.
-class PantallaSolicitudVerificacion extends StatefulWidget {
-  const PantallaSolicitudVerificacion({super.key});
+class SolicitudVerificacionScreen extends StatefulWidget {
+  const SolicitudVerificacionScreen({super.key});
 
   @override
-  State<PantallaSolicitudVerificacion> createState() =>
-      _PantallaSolicitudVerificacionState();
+  State<SolicitudVerificacionScreen> createState() =>
+      _SolicitudVerificacionScreenState();
 }
 
-class _PantallaSolicitudVerificacionState
-    extends State<PantallaSolicitudVerificacion> {
+class _SolicitudVerificacionScreenState
+    extends State<SolicitudVerificacionScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nombreCtrl = TextEditingController();
   final _numeroDocCtrl = TextEditingController();

@@ -14,14 +14,14 @@ import 'package:streamtunes_demo/views/widgets/seccion_audio.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
 
 // Pantalla Subir música: una canción suelta o un álbum.
-class PantallaSubirMusica extends StatefulWidget {
-  const PantallaSubirMusica({super.key});
+class SubirMusicaScreen extends StatefulWidget {
+  const SubirMusicaScreen({super.key});
 
   @override
-  State<PantallaSubirMusica> createState() => _PantallaSubirMusicaState();
+  State<SubirMusicaScreen> createState() => _SubirMusicaScreenState();
 }
 
-class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
+class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
   final _formKey = GlobalKey<FormState>();
   final _tituloCtrl = TextEditingController();
   final _anioCtrl = TextEditingController(text: DateTime.now().year.toString());

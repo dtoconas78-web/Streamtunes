@@ -127,7 +127,7 @@ void main() {
     });
   });
 
-  group('PantallaConfiguracion con notificaciones disponibles', () {
+  group('ConfiguracionScreen con notificaciones disponibles', () {
     const capacidades = Capacidades(
       notificacionesDisponibles: true,
       notificacionesProgramadas: true,
@@ -143,7 +143,7 @@ void main() {
       final vm = crearVm();
       await tester.pumpWidget(
         MaterialApp(
-          home: PantallaConfiguracion(viewModel: vm, capacidades: capacidades),
+          home: ConfiguracionScreen(viewModel: vm, capacidades: capacidades),
         ),
       );
       expect(
@@ -168,7 +168,7 @@ void main() {
       final vm = crearVm();
       await tester.pumpWidget(
         MaterialApp(
-          home: PantallaConfiguracion(viewModel: vm, capacidades: capacidades),
+          home: ConfiguracionScreen(viewModel: vm, capacidades: capacidades),
         ),
       );
 

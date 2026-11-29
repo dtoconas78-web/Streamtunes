@@ -8,10 +8,10 @@ import 'package:streamtunes_demo/views/widgets/portada.dart';
 
 // Pantalla Detalle de álbum: portada, datos, lista de canciones y el
 // corazón para seguirlo (al seguirlo aparece en la Biblioteca).
-class PantallaAlbum extends StatelessWidget {
+class AlbumScreen extends StatelessWidget {
   final Album album;
 
-  const PantallaAlbum({super.key, required this.album});
+  const AlbumScreen({super.key, required this.album});
 
   // Ids del álbum -> posiciones actuales en el catálogo.
   List<int> _indicesDelAlbum() => [

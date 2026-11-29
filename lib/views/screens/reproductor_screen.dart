@@ -12,8 +12,8 @@ import 'package:streamtunes_demo/views/widgets/requiere_registro.dart';
 
 // Pantalla Reproductor: portada, controles y barra de progreso.
 // No guarda estado propio: lee_todo del controlador global.
-class PantallaReproductor extends StatelessWidget {
-  const PantallaReproductor({super.key});
+class ReproductorScreen extends StatelessWidget {
+  const ReproductorScreen({super.key});
 
   void _avisar(BuildContext context, String mensaje) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();

@@ -13,10 +13,10 @@ import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 // Pantalla de una playlist del oyente: reproducirla (en orden, aleatorio o
 // solo la elegida), agregar canciones del catálogo, sacar canciones y
 // renombrar/eliminar.
-class PantallaPlaylist extends StatelessWidget {
+class PlaylistScreen extends StatelessWidget {
   final Playlist playlist;
 
-  const PantallaPlaylist({super.key, required this.playlist});
+  const PlaylistScreen({super.key, required this.playlist});
 
   // Ids de la playlist -> índices en el catálogo (para reproducir la cola).
   List<int> _indicesDe(Playlist p) => [

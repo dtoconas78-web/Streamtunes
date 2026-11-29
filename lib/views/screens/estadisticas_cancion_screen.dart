@@ -12,26 +12,31 @@ import 'package:streamtunes_demo/views/widgets/barra_proporcion.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
-// Pantalla B: estadísticas de la canción seleccionada.
+// Estadísticas de la canción seleccionada.
 //
 // Con métricas reales (Firestore, o reproducciones contadas en este celular)
 // muestra reproducciones, franjas horarias y ciudades. En modo demo (sin
 // Firebase y sin reproducciones contadas) muestra los valores de ejemplo de
 // la canción, avisando que son de ejemplo, con un contador "en vivo"
 // simulado que se frena en segundo plano (subtarea 9.2).
-class PantallaB extends StatefulWidget {
+class EstadisticasCancionScreen extends StatefulWidget {
   final Cancion cancion;
 
   /// Por defecto, el global de inyeccion.dart (los tests pueden inyectar uno).
   final MetricasViewModel? metricas;
 
-  const PantallaB({super.key, required this.cancion, this.metricas});
+  const EstadisticasCancionScreen({
+    super.key,
+    required this.cancion,
+    this.metricas,
+  });
 
   @override
-  State<PantallaB> createState() => _PantallaBState();
+  State<EstadisticasCancionScreen> createState() =>
+      _EstadisticasCancionScreenState();
 }
 
-class _PantallaBState extends State<PantallaB> {
+class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
   late int reproduccionesLive;
   Timer? _timer;
   VoidCallback? _cancelarCicloVida;

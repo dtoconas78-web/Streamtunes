@@ -40,7 +40,7 @@ void main() {
   testWidgets(
     'el switch de notificaciones aparece apagado, deshabilitado y con aviso',
     (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: PantallaConfiguracion()));
+      await tester.pumpWidget(const MaterialApp(home: ConfiguracionScreen()));
       await tester.pumpAndSettle();
 
       // La pantalla tiene tres switches; el de notificaciones es el del

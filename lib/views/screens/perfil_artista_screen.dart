@@ -11,16 +11,16 @@ import 'package:streamtunes_demo/views/widgets/quien_te_banca.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
 import 'package:streamtunes_demo/views/widgets/tu_musica_en_numeros.dart';
 
-// Pantalla A: perfil del artista + tabs + lista de canciones.
+// Perfil del artista con tabs y lista de canciones.
 // Es Stateful porque el botón "Seguir" cambia de estado al tocarlo.
-class PantallaA extends StatefulWidget {
-  const PantallaA({super.key});
+class PerfilArtistaScreen extends StatefulWidget {
+  const PerfilArtistaScreen({super.key});
 
   @override
-  State<PantallaA> createState() => _PantallaAState();
+  State<PerfilArtistaScreen> createState() => _PerfilArtistaScreenState();
 }
 
-class _PantallaAState extends State<PantallaA>
+class _PerfilArtistaScreenState extends State<PerfilArtistaScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 

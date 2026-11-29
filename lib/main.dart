@@ -101,7 +101,7 @@ class MiApp extends StatelessWidget {
             return const ExplorarScreen();
           }
           if (authViewModel.esArtista) {
-            return const PantallaA();
+            return const PerfilArtistaScreen();
           }
           // Oyente registrado: arranca en Inicio con la barra inferior.
           return const OyenteShell();
