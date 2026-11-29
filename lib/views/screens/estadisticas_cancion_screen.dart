@@ -36,8 +36,13 @@ class EstadisticasCancionScreen extends StatefulWidget {
       _EstadisticasCancionScreenState();
 }
 
+// Contador "en vivo" del modo demo: cada [_intervaloContadorDemo] suma
+// [_reproduccionesPorTick] reproducciones simuladas.
+const _intervaloContadorDemo = Duration(seconds: 3);
+const _reproduccionesPorTick = 7;
+
 class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
-  late int reproduccionesLive;
+  late int _reproduccionesEnVivo;
   Timer? _timer;
   VoidCallback? _cancelarCicloVida;
 
@@ -50,7 +55,7 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
   @override
   void initState() {
     super.initState();
-    reproduccionesLive = widget.cancion.reproducciones;
+    _reproduccionesEnVivo = widget.cancion.reproducciones;
     _iniciarTimer();
     // El refresco de estadísticas se frena al ir a segundo plano y se
     // reanuda al volver (subtarea 9.2, ver gestor_ciclo_vida.dart).
@@ -61,11 +66,11 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
   }
 
   void _iniciarTimer() {
-    _timer ??= Timer.periodic(const Duration(seconds: 3), (timer) {
+    _timer ??= Timer.periodic(_intervaloContadorDemo, (timer) {
       // Solo en modo demo: con datos reales los cambios llegan solos.
       if (!_esDemo) return;
       setState(() {
-        reproduccionesLive += 7; // simulado (datos de ejemplo)
+        _reproduccionesEnVivo += _reproduccionesPorTick;
       });
     });
   }
@@ -163,7 +168,7 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              formatearMiles(reproduccionesLive),
+              formatearMiles(_reproduccionesEnVivo),
               style: const TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,

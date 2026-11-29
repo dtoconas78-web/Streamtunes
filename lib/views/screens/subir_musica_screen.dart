@@ -21,6 +21,16 @@ class SubirMusicaScreen extends StatefulWidget {
   State<SubirMusicaScreen> createState() => _SubirMusicaScreenState();
 }
 
+// Archivo de audio simulado: entre 2 y 5 minutos, y entre 3 y 9 MB.
+const _duracionMinimaSimulada = 120; // segundos
+const _rangoDuracionSimulada = 180; // segundos
+const _pesoMinimoSimuladoMb = 3.0;
+const _rangoPesoSimuladoMb = 6.0;
+
+// Subida simulada: la barra avanza un [_avancePorTick] cada [_intervaloSubida].
+const _intervaloSubida = Duration(milliseconds: 120);
+const _avancePorTick = 0.05;
+
 class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
   final _formKey = GlobalKey<FormState>();
   final _tituloCtrl = TextEditingController();
@@ -105,7 +115,8 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
     }
   }
 
-  // SIMULADO: crea un archivo falso con duración y peso al azar.
+  // SIMULADO: crea un archivo falso con duración y peso al azar, dentro de
+  // los rangos de [_duracionMinimaSimulada] y [_pesoMinimoSimuladoMb].
   // Con el paquete file_picker, acá se abre el selector de archivos de audio
   // y se validan el peso y la duración máximos.
   void _agregarPista() {
@@ -114,8 +125,10 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
       _pistas.add(
         PistaBorrador(
           archivo: 'audio_$_contadorArchivos.mp3',
-          segundos: 120 + _azar.nextInt(181),
-          mb: 3 + _azar.nextDouble() * 6,
+          segundos:
+              _duracionMinimaSimulada +
+              _azar.nextInt(_rangoDuracionSimulada + 1),
+          mb: _pesoMinimoSimuladoMb + _azar.nextDouble() * _rangoPesoSimuladoMb,
         ),
       );
       _errorAudio = false;
@@ -143,8 +156,8 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
   }
 
   void _iniciarAvance() {
-    _timer ??= Timer.periodic(const Duration(milliseconds: 120), (timer) {
-      setState(() => _progreso = min(1.0, _progreso + 0.05));
+    _timer ??= Timer.periodic(_intervaloSubida, (timer) {
+      setState(() => _progreso = min(1.0, _progreso + _avancePorTick));
       if (_progreso >= 1) {
         timer.cancel();
         _terminar();
