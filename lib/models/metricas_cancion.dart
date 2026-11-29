@@ -188,3 +188,23 @@ bool _mapasIguales(Map<String, int> a, Map<String, int> b) {
   }
   return true;
 }
+
+/// Métricas de ejemplo que muestra Estadísticas cuando todavía no hay datos
+/// reales (modo demo). Son valores fijos y la pantalla avisa que lo son.
+class MetricasDeEjemplo {
+  const MetricasDeEjemplo({
+    required this.oyentesUnicos,
+    required this.guardados,
+    required this.compartidos,
+    required this.repeticionesPromedio,
+    required this.avanceSemanal,
+  });
+
+  final int oyentesUnicos;
+  final int guardados;
+  final int compartidos;
+  final double repeticionesPromedio;
+
+  /// Crecimiento respecto de la semana pasada, entre 0 y 1.
+  final double avanceSemanal;
+}

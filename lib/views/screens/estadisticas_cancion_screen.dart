@@ -115,6 +115,7 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
   }
 
   Widget _cuerpo(Cancion cancion, {required bool demo}) {
+    final ejemplo = _metricas.deEjemplo;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -183,8 +184,8 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
                 Expanded(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10),
-                    child: const LinearProgressIndicator(
-                      value: 0.68,
+                    child: LinearProgressIndicator(
+                      value: ejemplo.avanceSemanal,
                       backgroundColor: colorTarjeta,
                       color: colorAcento,
                       minHeight: 8,
@@ -208,24 +209,24 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
               crossAxisSpacing: 12,
               childAspectRatio: 1.6,
               children: [
-                const _TarjetaMetrica(
+                _TarjetaMetrica(
                   icono: Icons.headphones,
-                  valor: '9.120',
+                  valor: formatearMiles(ejemplo.oyentesUnicos),
                   etiqueta: 'Oyentes únicos',
                 ),
-                const _TarjetaMetrica(
+                _TarjetaMetrica(
                   icono: Icons.favorite,
-                  valor: '3.402',
+                  valor: formatearMiles(ejemplo.guardados),
                   etiqueta: 'Guardados',
                 ),
-                const _TarjetaMetrica(
+                _TarjetaMetrica(
                   icono: Icons.share,
-                  valor: '812',
+                  valor: formatearMiles(ejemplo.compartidos),
                   etiqueta: 'Compartidos',
                 ),
-                const _TarjetaMetrica(
+                _TarjetaMetrica(
                   icono: Icons.repeat,
-                  valor: '5.6',
+                  valor: ejemplo.repeticionesPromedio.toStringAsFixed(1),
                   etiqueta: 'Repeticiones prom.',
                 ),
                 _TarjetaMetrica(
