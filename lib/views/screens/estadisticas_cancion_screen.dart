@@ -145,9 +145,12 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Mateo Cabral',
-                        style: TextStyle(fontSize: 13, color: Colors.grey),
+                      Text(
+                        perfil.nombre,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey,
+                        ),
                       ),
                     ],
                   ),

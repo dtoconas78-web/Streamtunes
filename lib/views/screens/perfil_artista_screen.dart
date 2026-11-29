@@ -195,8 +195,8 @@ class _PerfilArtistaScreenState extends State<PerfilArtistaScreen>
                                       seguimientoViewModel.sigo(
                                             perfil.artista.id,
                                           )
-                                          ? 'Ahora seguís a Mateo Cabral. Ya podés donarle.'
-                                          : 'Dejaste de seguir a Mateo Cabral',
+                                          ? 'Ahora seguís a ${perfil.nombre}. Ya podés donarle.'
+                                          : 'Dejaste de seguir a ${perfil.nombre}',
                                     );
                                   },
                                   child: Text(sigo ? 'Siguiendo' : 'Seguir'),

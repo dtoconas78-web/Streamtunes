@@ -23,7 +23,7 @@ class ReproductorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: reproductor,
+      listenable: Listenable.merge([reproductor, perfil]),
       builder: (context, _) {
         final cancion = reproductor.cancion;
         if (cancion == null) return const Scaffold();
@@ -91,9 +91,9 @@ class ReproductorScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Mateo Cabral',
-                              style: TextStyle(
+                            Text(
+                              perfil.nombre,
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: Colors.grey,
                               ),
