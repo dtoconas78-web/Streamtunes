@@ -5,6 +5,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
 
@@ -53,9 +54,7 @@ class _SolicitudVerificacionScreenState
     perfil.enviarSolicitud();
     // Con backend la foto se subiría acá; en la app no se conserva.
     unawaited(_documento.descartar());
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Solicitud enviada')));
+    mostrarAviso(context, 'Solicitud enviada');
     // Vuelve a la pantalla de Verificación, que ahora muestra "en revisión".
     Navigator.pop(context);
   }

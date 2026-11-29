@@ -4,6 +4,7 @@ import 'package:streamtunes_demo/models/usuario.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/errores_auth.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_google.dart';
 import 'package:streamtunes_demo/views/widgets/elegir_rol.dart';
 import 'package:streamtunes_demo/views/widgets/formulario_email.dart';
@@ -32,9 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _error(String mensaje) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(mensaje)));
+    mostrarAviso(context, mensaje);
   }
 
   // El estado de carga y el error viven en el AuthViewModel; acá solo se

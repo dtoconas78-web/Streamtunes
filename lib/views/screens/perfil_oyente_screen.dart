@@ -3,6 +3,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/usuario.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
 // Perfil del oyente: datos de la cuenta y resumen de su actividad
@@ -154,17 +155,12 @@ Future<void> _editarCiudad(BuildContext context) async {
   if (nueva == null || !context.mounted) return;
   await perfilOyenteViewModel.guardarCiudad(nueva);
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(
-          perfilOyenteViewModel.ultimoError != null
-              ? 'No se pudo guardar la ciudad. Probá de nuevo.'
-              : 'Ciudad guardada',
-        ),
-      ),
-    );
+  mostrarAviso(
+    context,
+    perfilOyenteViewModel.ultimoError != null
+        ? 'No se pudo guardar la ciudad. Probá de nuevo.'
+        : 'Ciudad guardada',
+  );
 }
 
 // Diálogo con su propio controlador (vive y muere con el diálogo).

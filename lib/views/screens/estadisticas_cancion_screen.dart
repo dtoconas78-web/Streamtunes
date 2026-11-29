@@ -8,6 +8,7 @@ import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/viewmodels/metricas_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/barra_proporcion.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
@@ -101,10 +102,7 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
             icon: const Icon(Icons.share, color: colorAcento),
             tooltip: 'Compartir',
             onPressed: () {
-              ScaffoldMessenger.of(context).hideCurrentSnackBar();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Compartiendo "${cancion.titulo}"...')),
-              );
+              mostrarAviso(context, 'Compartiendo "${cancion.titulo}"...');
             },
           ),
         ],

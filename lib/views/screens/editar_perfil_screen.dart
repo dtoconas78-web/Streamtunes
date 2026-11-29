@@ -5,6 +5,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
 
 // Pantalla Editar perfil: foto, nombre, país y "sobre mí".
@@ -47,9 +48,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
       pais: _pais,
       bio: _bioCtrl.text.trim(),
     );
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Perfil actualizado')));
+    mostrarAviso(context, 'Perfil actualizado');
     Navigator.pop(context);
   }
 

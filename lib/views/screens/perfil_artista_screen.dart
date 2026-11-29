@@ -4,6 +4,7 @@ import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/estado_verificacion_ui.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/quien_te_banca.dart';
@@ -189,18 +190,13 @@ class _PerfilArtistaScreenState extends State<PerfilArtistaScreen>
                                     seguimientoViewModel.alternar(
                                       perfil.artista.id,
                                     );
-                                    ScaffoldMessenger.of(context)
-                                        .hideCurrentSnackBar();
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          seguimientoViewModel.sigo(
-                                                perfil.artista.id,
-                                              )
-                                              ? 'Ahora seguís a Mateo Cabral. Ya podés donarle.'
-                                              : 'Dejaste de seguir a Mateo Cabral',
-                                        ),
-                                      ),
+                                    mostrarAviso(
+                                      context,
+                                      seguimientoViewModel.sigo(
+                                            perfil.artista.id,
+                                          )
+                                          ? 'Ahora seguís a Mateo Cabral. Ya podés donarle.'
+                                          : 'Dejaste de seguir a Mateo Cabral',
                                     );
                                   },
                                   child: Text(sigo ? 'Siguiendo' : 'Seguir'),

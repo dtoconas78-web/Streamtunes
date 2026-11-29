@@ -3,6 +3,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/album.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_modo_reproduccion.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 
@@ -34,15 +35,11 @@ class AlbumScreen extends StatelessWidget {
                 tooltip: sigo ? 'Dejar de seguir álbum' : 'Seguir álbum',
                 onPressed: () {
                   seguimientoViewModel.alternarAlbum(album.id);
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        seguimientoViewModel.sigoAlbum(album.id)
-                            ? 'Álbum "${album.titulo}" agregado a tu Biblioteca'
-                            : 'Dejaste de seguir "${album.titulo}"',
-                      ),
-                    ),
+                  mostrarAviso(
+                    context,
+                    seguimientoViewModel.sigoAlbum(album.id)
+                        ? 'Álbum "${album.titulo}" agregado a tu Biblioteca'
+                        : 'Dejaste de seguir "${album.titulo}"',
                   );
                 },
               );

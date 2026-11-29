@@ -4,6 +4,7 @@ import 'package:streamtunes_demo/models/artista.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 
 /// Lo que eligió el fan en la hoja de donación.
 typedef EleccionDonacion = ({double monto, bool anonima});
@@ -35,16 +36,11 @@ Future<void> abrirDonacion(BuildContext context, Artista artista) async {
     donante: eleccion.anonima ? '' : nombreFan,
     artistaId: artista.id,
   );
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(
-          'Donaste ${formatearPrecio(eleccion.monto)} a ${artista.nombre}'
-          '${eleccion.anonima ? ' en forma anónima' : ''}. ¡Gracias!',
-        ),
-      ),
-    );
+  mostrarAviso(
+    context,
+    'Donaste ${formatearPrecio(eleccion.monto)} a ${artista.nombre}'
+    '${eleccion.anonima ? ' en forma anónima' : ''}. ¡Gracias!',
+  );
 }
 
 /// Hoja inferior para elegir el monto y si la donación es anónima.

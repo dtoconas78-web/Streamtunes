@@ -9,6 +9,7 @@ import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/seccion_audio.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
@@ -206,13 +207,9 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
       );
     }
 
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _esAlbum ? 'Álbum "$titulo" publicado' : '"$titulo" publicada',
-        ),
-      ),
+    mostrarAviso(
+      context,
+      _esAlbum ? 'Álbum "$titulo" publicado' : '"$titulo" publicada',
     );
     Navigator.pop(context);
   }
