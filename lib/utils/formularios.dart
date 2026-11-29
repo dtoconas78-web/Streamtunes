@@ -31,6 +31,20 @@ String? validarPassword(String? valor) {
   return null;
 }
 
+/// Año más viejo que se acepta para un álbum.
+const anioMinimoAlbum = 1950;
+
+/// Año de un álbum: entre [anioMinimoAlbum] y el año que viene ([hoy] se
+/// inyecta en los tests; por defecto, la fecha actual).
+String? validarAnioAlbum(String? valor, {DateTime? hoy}) {
+  final anio = int.tryParse((valor ?? '').trim());
+  final anioMaximo = (hoy ?? DateTime.now()).year + 1;
+  if (anio == null || anio < anioMinimoAlbum || anio > anioMaximo) {
+    return 'Ingresá un año válido';
+  }
+  return null;
+}
+
 String? validarRepeticion(String? valor, String password) {
   if (valor != password) return 'Las contraseñas no coinciden';
   return null;
