@@ -31,6 +31,7 @@ import 'package:streamtunes_demo/services/audio/motor_audio_service.dart';
 import 'package:streamtunes_demo/services/audio/sincronizador_audio.dart';
 import 'package:streamtunes_demo/services/auth_service.dart';
 import 'package:streamtunes_demo/services/aviso_donaciones.dart';
+import 'package:streamtunes_demo/services/errores_guardado.dart';
 import 'package:streamtunes_demo/services/firebase_auth_service.dart';
 import 'package:streamtunes_demo/services/firebase_inicial.dart';
 import 'package:streamtunes_demo/services/firebase_semilla.dart';
@@ -184,8 +185,16 @@ String? _artistaSesionId() =>
 RepositorioCatalogo _crearCatalogo() {
   if (!firebaseInicializado) return RepositorioCatalogoMemoria();
   _dispararSemilla();
-  return RepositorioCatalogoFirestore(fuente: fuenteFirestore);
+  return RepositorioCatalogoFirestore(
+    fuente: fuenteFirestore,
+    alFallarEscritura: erroresDeGuardado.avisar,
+  );
 }
+
+/// Errores de las escrituras que no se esperan (publicar, donar...): los
+/// repositorios de Firestore los anuncian y la vista los muestra con un
+/// aviso (ver AvisosDeGuardado en main.dart).
+final ErroresDeGuardado erroresDeGuardado = ErroresDeGuardado();
 
 RepositorioArtistas _crearArtistas() {
   if (!firebaseInicializado) return RepositorioArtistasMemoria();
@@ -199,6 +208,7 @@ RepositorioEntradas _crearEntradas() {
   final repo = RepositorioEntradasFirestore(
     fuente: fuenteFirestore,
     uidActual: _uidSesionValida,
+    alFallarEscritura: erroresDeGuardado.avisar,
   );
   // Igual que movimientos: si se creó antes del login (o cambia el usuario),
   // se refiltra sin esperar otro snapshot.
@@ -214,6 +224,7 @@ RepositorioMovimientos _crearMovimientos() {
     uidActual: _uidSesionValida,
     // El artista ve también las donaciones que le hacen otros usuarios.
     artistaActual: _artistaSesionId,
+    alFallarEscritura: erroresDeGuardado.avisar,
   );
   // Se crea al arrancar (lo usa el aviso de donaciones), antes del login:
   // al cambiar la sesión se refiltra sin esperar otro snapshot.

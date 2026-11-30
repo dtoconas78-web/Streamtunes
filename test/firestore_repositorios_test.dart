@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_artistas_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_catalogo_firestore.dart';
@@ -334,10 +335,14 @@ void main() {
       var notificaciones = 0;
       repo.addListener(() => notificaciones++);
 
+      expect(repo.estadoCarga, EstadoCarga.cargando); // sin snapshot aún
       await pumpEventQueue();
-      expect(repo.canciones, isEmpty); // antes del primer snapshot: vacío
+      expect(repo.canciones, isEmpty); // colecciones vacías
       expect(repo.albumes, isEmpty);
-      expect(notificaciones, 0); // snapshot inicial vacío = caché vacía
+      // El primer snapshot vacío no cambia la caché, pero sí el estado: ya
+      // se sabe que no hay nada (listo), y eso se notifica una vez.
+      expect(repo.estadoCarga, EstadoCarga.listo);
+      expect(notificaciones, 1);
 
       // alta vía contrato (escritura) -> el fake emite snapshot -> caché
       repo.agregarCanciones([_cancionPrueba('c1')]);
@@ -346,19 +351,21 @@ void main() {
       expect(repo.canciones.length, 1);
       expect(repo.canciones.first.id, 'c1');
       expect(repo.canciones.first.titulo, 'Tema c1');
-      expect(notificaciones, 1);
+      expect(notificaciones, 2);
 
       // snapshot idéntico: distinct filtra, no hay notificación redundante
       fuente.emitir('canciones');
       await pumpEventQueue();
-      expect(notificaciones, 1);
+      expect(notificaciones, 2);
 
-      // error del stream: se registra, se conserva la caché, no notifica
+      // error del stream: se registra, se conserva la caché y se avisa el
+      // cambio de estado (la vista ofrece reintentar)
       fuente.fallar('canciones', StateError('sin red'));
       await pumpEventQueue();
       expect(repo.ultimoError, isA<StateError>());
+      expect(repo.estadoCarga, EstadoCarga.error);
       expect(repo.canciones.length, 1);
-      expect(notificaciones, 1);
+      expect(notificaciones, 3);
 
       // dispose: cancela suscripciones (hay que esperar el cancel async)
       repo.dispose();
@@ -374,7 +381,7 @@ void main() {
       );
       await pumpEventQueue();
       expect(repo.canciones.length, 1);
-      expect(notificaciones, 1);
+      expect(notificaciones, 3);
     });
 
     test('artistas: snapshot puebla todos/porId; dispose cancela', () async {
@@ -393,7 +400,7 @@ void main() {
       await pumpEventQueue();
       expect(repo.todos.length, 1);
       expect(repo.porId('mateo-cabral')?.nombre, 'Mateo Cabral');
-      expect(notificaciones, 1);
+      expect(notificaciones, 2); // listo (colección vacía) + el artista
 
       repo.dispose();
       await repo.cerrar();
@@ -402,7 +409,7 @@ void main() {
       await fuente.setDocumento('artistas', 'otro', {'nombre': 'Otro'});
       await pumpEventQueue();
       expect(repo.todos.length, 1); // no recibió nada tras dispose
-      expect(notificaciones, 1);
+      expect(notificaciones, 2);
     });
   });
 }

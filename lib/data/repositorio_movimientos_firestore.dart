@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_movimientos.dart';
 import 'package:streamtunes_demo/models/movimiento.dart';
@@ -18,22 +19,33 @@ import 'package:streamtunes_demo/models/movimiento.dart';
 /// transacción atómica de `RepositorioEntradasFirestore` (única ruta de
 /// escritura para ese registro). Acá `registrar` sólo cubre altas sueltas
 /// (p. ej. donaciones). La caché arranca vacía y se llena con el primer
-/// snapshot; ante error del stream se conserva la última caché válida y se
-/// registra en [ultimoError].
-class RepositorioMovimientosFirestore extends RepositorioMovimientos {
+/// snapshot ([estadoCarga], ver CargaRemota); ante error del stream se
+/// conserva la última caché válida y se puede [reintentar]. Si un registro
+/// falla se avisa con [alFallarEscritura].
+class RepositorioMovimientosFirestore extends RepositorioMovimientos
+    with CargaRemota {
   RepositorioMovimientosFirestore({
     required this._fuente,
     this.uidActual,
     this.artistaActual,
+    this.alFallarEscritura,
   }) {
-    _suscripcion = _fuente
-        .snapshotsColeccion('movimientos')
-        .map((docs) {
-          _ultimosDocs = docs;
-          return _filtrar(docs);
-        })
-        .listen(_alCambiar, onError: _alError);
+    suscribir();
   }
+
+  @override
+  void suscribir() {
+    escuchar(
+      _fuente.snapshotsColeccion('movimientos').map((docs) {
+        _ultimosDocs = docs;
+        return _filtrar(docs);
+      }),
+      _alCambiar,
+    );
+  }
+
+  /// Avisa cuando falla un registro (la vista muestra el aviso).
+  final AlFallarEscritura? alFallarEscritura;
 
   // Últimos documentos recibidos: al cambiar la sesión se vuelven a filtrar
   // sin esperar otro snapshot (el repo puede crearse antes del login).
@@ -61,7 +73,8 @@ class RepositorioMovimientosFirestore extends RepositorioMovimientos {
     try {
       _alCambiar(_filtrar(_ultimosDocs));
     } catch (e) {
-      _alError(e);
+      ultimoError = e;
+      debugPrint('RepositorioMovimientosFirestore: no se pudo refiltrar: $e');
     }
   }
 
@@ -75,10 +88,6 @@ class RepositorioMovimientosFirestore extends RepositorioMovimientos {
   final String? Function()? artistaActual;
 
   List<Movimiento> _movimientos = [];
-  StreamSubscription<List<Movimiento>>? _suscripcion;
-
-  /// Último error del stream (la última caché válida se conserva).
-  Object? ultimoError;
 
   @override
   List<Movimiento> get movimientos => List.unmodifiable(_movimientos);
@@ -89,26 +98,26 @@ class RepositorioMovimientosFirestore extends RepositorioMovimientos {
     notifyListeners();
   }
 
-  void _alError(Object e) {
-    ultimoError = e;
-    debugPrint(
-      'RepositorioMovimientosFirestore: error de stream '
-      '(se conserva la última caché válida): $e',
-    );
-  }
-
   @override
   void registrar(Movimiento movimiento) {
     final uid = uidActual?.call();
     unawaited(
-      _escribir({
-        ...movimiento.toMap(),
-        if (uid != null && uid.isNotEmpty) 'usuarioId': uid,
-      }),
+      _escribir(
+        {
+          ...movimiento.toMap(),
+          if (uid != null && uid.isNotEmpty) 'usuarioId': uid,
+        },
+        operacion: movimiento.tipo == TipoMovimiento.donacion
+            ? 'registrar la donación'
+            : 'registrar el movimiento',
+      ),
     );
   }
 
-  Future<void> _escribir(Map<String, dynamic> datos) async {
+  Future<void> _escribir(
+    Map<String, dynamic> datos, {
+    required String operacion,
+  }) async {
     try {
       await _fuente.agregarDocumento('movimientos', datos);
     } catch (e) {
@@ -116,19 +125,7 @@ class RepositorioMovimientosFirestore extends RepositorioMovimientos {
       debugPrint(
         'RepositorioMovimientosFirestore: falló el registro del movimiento: $e',
       );
+      alFallarEscritura?.call(operacion);
     }
-  }
-
-  @override
-  void dispose() {
-    unawaited(cerrar());
-    super.dispose();
-  }
-
-  /// Cancela la suscripción al snapshot (esperar con `await cerrar()`).
-  Future<void> cerrar() async {
-    final c = _suscripcion?.cancel();
-    _suscripcion = null;
-    await c;
   }
 }

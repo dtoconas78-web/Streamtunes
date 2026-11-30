@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/repositorio_movimientos.dart';
 import 'package:streamtunes_demo/models/movimiento.dart';
 import 'package:streamtunes_demo/utils/comision.dart';
@@ -35,6 +36,13 @@ class VentasViewModel extends ChangeNotifier {
   }
 
   final RepositorioMovimientos _repositorio;
+
+  /// Estado de la carga de los datos: la vista muestra cargando, los
+  /// datos, o el error con "Reintentar".
+  EstadoCarga get estadoCarga => _repositorio.estadoCarga;
+
+  /// Vuelve a pedir los datos (botón "Reintentar").
+  Future<void> reintentar() => _repositorio.reintentar();
   // Reloj para sellar la fecha de los movimientos económicos (lógica de
   // negocio): en tests se inyecta un RelojFijo para fechas deterministas.
   final Reloj _reloj;

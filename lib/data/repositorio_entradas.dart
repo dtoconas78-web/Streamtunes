@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/services/datos_ejemplo.dart' as datos;
 import 'package:streamtunes_demo/models/concierto.dart';
 import 'package:streamtunes_demo/models/entrada.dart';
@@ -56,6 +57,13 @@ abstract class RepositorioEntradas extends ChangeNotifier {
     if (concierto == null) return false;
     return descontarDisponibles(concierto, cantidad);
   }
+
+  /// Estado de la carga de los datos. En memoria están siempre listos; los
+  /// de Firestore lo sobreescriben (ver CargaRemota).
+  EstadoCarga get estadoCarga => EstadoCarga.listo;
+
+  /// Vuelve a pedir los datos (en memoria no hace falta).
+  Future<void> reintentar() async {}
 }
 
 /// Implementación en memoria: arranca con los datos de ejemplo.

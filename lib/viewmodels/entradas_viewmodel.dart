@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/repositorio_entradas.dart';
 import 'package:streamtunes_demo/data/repositorio_movimientos.dart';
 import 'package:streamtunes_demo/models/concierto.dart';
@@ -39,6 +40,13 @@ class EntradasViewModel extends ChangeNotifier {
 
   final RepositorioEntradas _repositorioEntradas;
   final RepositorioMovimientos _repositorioMovimientos;
+
+  /// Estado de la carga de los datos: la vista muestra cargando, los
+  /// datos, o el error con "Reintentar".
+  EstadoCarga get estadoCarga => _repositorioEntradas.estadoCarga;
+
+  /// Vuelve a pedir los datos (botón "Reintentar").
+  Future<void> reintentar() => _repositorioEntradas.reintentar();
   // Reloj para sellar la fecha de los movimientos económicos (lógica de
   // negocio): en tests se inyecta un RelojFijo para fechas deterministas.
   final Reloj _reloj;
@@ -125,11 +133,29 @@ class EntradasViewModel extends ChangeNotifier {
   /// Si la compra sale bien y los recordatorios están activos, se programa el
   /// recordatorio del concierto en segundo plano (un fallo ahí no afecta la
   /// compra, que ya quedó hecha).
+  ///
+  /// Si la confirmación tarda demasiado (TimeoutException del repositorio),
+  /// devuelve false y deja [compraSinConfirmar] en true: la compra puede
+  /// haberse hecho igual, así que la vista no dice "falló" sino que pide
+  /// revisar "Mis entradas" antes de volver a comprar.
   Future<bool> comprarAsync(Concierto concierto, int cantidad) async {
-    final ok = await _comprarAsync(concierto, cantidad);
+    _compraSinConfirmar = false;
+    final bool ok;
+    try {
+      ok = await _comprarAsync(concierto, cantidad);
+    } on TimeoutException {
+      _compraSinConfirmar = true;
+      notifyListeners();
+      return false;
+    }
     if (ok) _programarRecordatorio(concierto);
     return ok;
   }
+
+  bool _compraSinConfirmar = false;
+
+  /// La última compra no se pudo confirmar a tiempo (ver [comprarAsync]).
+  bool get compraSinConfirmar => _compraSinConfirmar;
 
   void _programarRecordatorio(Concierto concierto) {
     final recordatorios = _recordatorios;

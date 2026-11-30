@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/movimiento.dart';
@@ -6,6 +8,7 @@ import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/comision.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/viewmodels/ventas_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/contenido_con_carga.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
@@ -34,123 +37,135 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
       ),
       body: ListenableBuilder(
         listenable: ventasViewModel,
-        builder: (context, _) {
-          final lista = ventasViewModel.movimientosRecientes(_filtro);
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      // Lo que recibe el artista (ya sin la comisión).
-                      child: _TarjetaTotal(
-                        titulo: 'Entradas (neto)',
-                        monto: ventasViewModel.netoVentas,
-                        color: colorAcento,
-                        icono: Icons.confirmation_number,
-                      ),
+        builder: (context, _) => ContenidoConCarga(
+          estado: ventasViewModel.estadoCarga,
+          hayDatos: ventasViewModel.movimientos.isNotEmpty,
+          onReintentar: () => unawaited(ventasViewModel.reintentar()),
+          child: Builder(
+            builder: (context) {
+              final lista = ventasViewModel.movimientosRecientes(_filtro);
+              return Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          // Lo que recibe el artista (ya sin la comisión).
+                          child: _TarjetaTotal(
+                            titulo: 'Entradas (neto)',
+                            monto: ventasViewModel.netoVentas,
+                            color: colorAcento,
+                            icono: Icons.confirmation_number,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _TarjetaTotal(
+                            titulo: 'Donaciones',
+                            monto: ventasViewModel.totalDonaciones,
+                            color: colorMagenta,
+                            icono: Icons.favorite,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _TarjetaTotal(
-                        titulo: 'Donaciones',
-                        monto: ventasViewModel.totalDonaciones,
-                        color: colorMagenta,
-                        icono: Icons.favorite,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (ventasViewModel.totalComisiones > 0)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    'Vendiste ${formatearPrecio(ventasViewModel.totalVentas)} '
-                    'en entradas · comisión StreamTunes '
-                    '($porcentajeComision): '
-                    '-${formatearPrecio(ventasViewModel.totalComisiones)}',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
                   ),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                // Wrap en vez de Row: en pantallas angostas los filtros no
-                // deben empujar un overflow horizontal (se acomodan en
-                // varias filas solos).
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    for (final filtro in FiltroMovimiento.values)
-                      ChoiceChip(
-                        label: Text(filtro.etiqueta),
-                        selected: _filtro == filtro,
-                        showCheckmark: false,
-                        labelStyle: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: _filtro == filtro
-                              ? Colors.black
-                              : Colors.white,
+                  if (ventasViewModel.totalComisiones > 0)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Text(
+                        'Vendiste ${formatearPrecio(ventasViewModel.totalVentas)} '
+                        'en entradas · comisión StreamTunes '
+                        '($porcentajeComision): '
+                        '-${formatearPrecio(ventasViewModel.totalComisiones)}',
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
                         ),
-                        onSelected: (_) => setState(() => _filtro = filtro),
                       ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.only(top: 4),
-                  itemCount: lista.length,
-                  itemBuilder: (context, index) {
-                    final m = lista[index];
-                    final esVenta = m.tipo == TipoMovimiento.venta;
-                    final color = esVenta ? colorAcento : colorMagenta;
-                    return Tarjeta(
-                      margin: const EdgeInsets.only(
-                        left: 16,
-                        right: 16,
-                        bottom: 10,
-                      ),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(12),
-                        leading: PortadaCuadrada(
-                          color: color,
-                          icono: esVenta
-                              ? Icons.confirmation_number
-                              : Icons.favorite,
-                        ),
-                        title: Text(
-                          m.detalle,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text(
-                          '${m.tipo.etiqueta} · ${formatearFecha(m.fecha)}'
-                          '${m.tipo == TipoMovimiento.donacion ? (m.esAnonima ? ' · anónima' : ' · de ${m.donante}') : ''}'
-                          '${m.comision > 0 ? ' · comisión -${formatearPrecio(m.comision)}' : ''}',
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    // Wrap en vez de Row: en pantallas angostas los filtros no
+                    // deben empujar un overflow horizontal (se acomodan en
+                    // varias filas solos).
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final filtro in FiltroMovimiento.values)
+                          ChoiceChip(
+                            label: Text(filtro.etiqueta),
+                            selected: _filtro == filtro,
+                            showCheckmark: false,
+                            labelStyle: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: _filtro == filtro
+                                  ? Colors.black
+                                  : Colors.white,
+                            ),
+                            onSelected: (_) => setState(() => _filtro = filtro),
                           ),
-                        ),
-                        trailing: Text(
-                          // Lo que recibe el artista (neto de comisión).
-                          '+${formatearPrecio(m.neto)}',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: color,
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.only(top: 4),
+                      itemCount: lista.length,
+                      itemBuilder: (context, index) {
+                        final m = lista[index];
+                        final esVenta = m.tipo == TipoMovimiento.venta;
+                        final color = esVenta ? colorAcento : colorMagenta;
+                        return Tarjeta(
+                          margin: const EdgeInsets.only(
+                            left: 16,
+                            right: 16,
+                            bottom: 10,
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          );
-        },
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.all(12),
+                            leading: PortadaCuadrada(
+                              color: color,
+                              icono: esVenta
+                                  ? Icons.confirmation_number
+                                  : Icons.favorite,
+                            ),
+                            title: Text(
+                              m.detalle,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${m.tipo.etiqueta} · ${formatearFecha(m.fecha)}'
+                              '${m.tipo == TipoMovimiento.donacion ? (m.esAnonima ? ' · anónima' : ' · de ${m.donante}') : ''}'
+                              '${m.comision > 0 ? ' · comisión -${formatearPrecio(m.comision)}' : ''}',
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 12,
+                              ),
+                            ),
+                            trailing: Text(
+                              // Lo que recibe el artista (neto de comisión).
+                              '+${formatearPrecio(m.neto)}',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                color: color,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }

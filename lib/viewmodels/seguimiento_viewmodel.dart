@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/repositorio_artistas.dart';
 import 'package:streamtunes_demo/data/repositorio_catalogo.dart';
 import 'package:streamtunes_demo/data/repositorio_seguimiento.dart';
@@ -30,6 +31,13 @@ class SeguimientoViewModel extends ChangeNotifier {
   final RepositorioArtistas _repositorioArtistas;
   final RepositorioCatalogo _repositorioCatalogo;
   final RepositorioSeguimiento _repositorioSeguimiento;
+
+  /// Estado de la carga de los datos (los artistas): la vista muestra cargando, los
+  /// datos, o el error con "Reintentar".
+  EstadoCarga get estadoCarga => _repositorioArtistas.estadoCarga;
+
+  /// Vuelve a pedir los datos (botón "Reintentar").
+  Future<void> reintentar() => _repositorioArtistas.reintentar();
 
   bool sigo(String id) => _repositorioSeguimiento.sigueArtista(id);
 

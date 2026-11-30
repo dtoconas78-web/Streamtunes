@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
+import 'package:streamtunes_demo/views/widgets/contenido_con_carga.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
@@ -27,75 +30,81 @@ class ExplorarScreen extends StatelessWidget {
       ),
       body: ListenableBuilder(
         listenable: catalogo,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.only(top: 8),
-          children: [
-            // Aviso claro de qué puede y qué no puede hacer un invitado.
-            Tarjeta(
-              bordeAcento: true,
-              margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.visibility, color: colorAcento, size: 18),
-                        SizedBox(width: 8),
-                        Text(
-                          'Estás como invitado',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Podés escuchar toda la música gratis. Para guardar canciones, crear listas, comprar entradas o apoyar al artista, creá tu cuenta (es gratis).',
-                      style: TextStyle(color: Colors.grey, fontSize: 13),
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: colorAcento,
-                          side: const BorderSide(color: colorAcento),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+        builder: (context, _) => ContenidoConCarga(
+          estado: catalogo.estadoCarga,
+          hayDatos:
+              catalogo.canciones.isNotEmpty || catalogo.albumes.isNotEmpty,
+          onReintentar: () => unawaited(catalogo.reintentar()),
+          child: ListView(
+            padding: const EdgeInsets.only(top: 8),
+            children: [
+              // Aviso claro de qué puede y qué no puede hacer un invitado.
+              Tarjeta(
+                bordeAcento: true,
+                margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.visibility, color: colorAcento, size: 18),
+                          SizedBox(width: 8),
+                          Text(
+                            'Estás como invitado',
+                            style: TextStyle(fontWeight: FontWeight.bold),
                           ),
-                        ),
-                        onPressed: () => irA(context, Rutas.registro),
-                        child: const Text('Crear cuenta gratis'),
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Podés escuchar toda la música gratis. Para guardar canciones, crear listas, comprar entradas o apoyar al artista, creá tu cuenta (es gratis).',
+                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: colorAcento,
+                            side: const BorderSide(color: colorAcento),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          ),
+                          onPressed: () => irA(context, Rutas.registro),
+                          child: const Text('Crear cuenta gratis'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Text(
-                'Canciones',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-            ),
-            for (int i = 0; i < catalogo.canciones.length; i++)
-              ListTile(
-                leading: PortadaCuadrada(
-                  color: colorDe(catalogo.canciones[i].colorPortada),
-                  itemId: catalogo.canciones[i].id,
-                  tamano: 44,
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Text(
+                  'Canciones',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-                title: Text(catalogo.canciones[i].titulo),
-                subtitle: Text(
-                  formatoTiempo(catalogo.canciones[i].duracionSegundos),
-                  style: const TextStyle(color: Colors.grey),
-                ),
-                trailing: const Icon(Icons.play_circle, color: colorAcento),
-                onTap: () => reproductor.reproducir(i),
               ),
-          ],
+              for (int i = 0; i < catalogo.canciones.length; i++)
+                ListTile(
+                  leading: PortadaCuadrada(
+                    color: colorDe(catalogo.canciones[i].colorPortada),
+                    itemId: catalogo.canciones[i].id,
+                    tamano: 44,
+                  ),
+                  title: Text(catalogo.canciones[i].titulo),
+                  subtitle: Text(
+                    formatoTiempo(catalogo.canciones[i].duracionSegundos),
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+                  trailing: const Icon(Icons.play_circle, color: colorAcento),
+                  onTap: () => reproductor.reproducir(i),
+                ),
+            ],
+          ),
         ),
       ),
     );

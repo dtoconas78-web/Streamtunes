@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/concierto.dart';
@@ -6,6 +8,7 @@ import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/views/widgets/boton_perfil.dart';
+import 'package:streamtunes_demo/views/widgets/contenido_con_carga.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
@@ -41,77 +44,87 @@ class _ComprarEntradaScreenState extends State<ComprarEntradaScreen> {
           Expanded(
             child: ListenableBuilder(
               listenable: entradasViewModel,
-              builder: (context, _) {
-                final lista = entradasViewModel.conciertosDisponibles;
-                return ListView.builder(
-                  padding: const EdgeInsets.only(top: 8),
-                  itemCount: lista.length,
-                  itemBuilder: (context, index) {
-                    final concierto = lista[index];
-                    return Tarjeta(
-                      margin: const EdgeInsets.only(
-                        left: 16,
-                        right: 16,
-                        bottom: 10,
-                      ),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(12),
-                        leading: PortadaCuadrada(
-                          color: coloresPortada[index % coloresPortada.length],
-                        ),
-                        title: Text(
-                          concierto.nombre,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${concierto.lugar}\n${formatearFecha(concierto.fecha)} · ${concierto.disponibles} disponibles',
+              builder: (context, _) => ContenidoConCarga(
+                estado: entradasViewModel.estadoCarga,
+                hayDatos: entradasViewModel.conciertosDisponibles.isNotEmpty,
+                onReintentar: () => unawaited(entradasViewModel.reintentar()),
+                child: Builder(
+                  builder: (context) {
+                    final lista = entradasViewModel.conciertosDisponibles;
+                    return ListView.builder(
+                      padding: const EdgeInsets.only(top: 8),
+                      itemCount: lista.length,
+                      itemBuilder: (context, index) {
+                        final concierto = lista[index];
+                        return Tarjeta(
+                          margin: const EdgeInsets.only(
+                            left: 16,
+                            right: 16,
+                            bottom: 10,
+                          ),
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.all(12),
+                            leading: PortadaCuadrada(
+                              color:
+                                  coloresPortada[index % coloresPortada.length],
+                            ),
+                            title: Text(
+                              concierto.nombre,
                               style: const TextStyle(
-                                color: Colors.grey,
-                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            if (concierto.disponibles <= 100)
-                              Container(
-                                margin: const EdgeInsets.only(top: 6),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: concierto.disponibles == 0
-                                      ? Colors.grey
-                                      : colorAcento,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  concierto.disponibles == 0
-                                      ? 'Agotado'
-                                      : 'Últimas entradas',
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${concierto.lugar}\n${formatearFecha(concierto.fecha)} · ${concierto.disponibles} disponibles',
                                   style: const TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
+                                    color: Colors.grey,
+                                    fontSize: 12,
                                   ),
                                 ),
+                                if (concierto.disponibles <= 100)
+                                  Container(
+                                    margin: const EdgeInsets.only(top: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: concierto.disponibles == 0
+                                          ? Colors.grey
+                                          : colorAcento,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      concierto.disponibles == 0
+                                          ? 'Agotado'
+                                          : 'Últimas entradas',
+                                      style: const TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            trailing: Text(
+                              formatearPrecio(concierto.precio),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: colorAcento,
                               ),
-                          ],
-                        ),
-                        trailing: Text(
-                          formatearPrecio(concierto.precio),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: colorAcento,
+                            ),
+                            onTap: () => _elegirCantidad(context, concierto),
                           ),
-                        ),
-                        onTap: () => _elegirCantidad(context, concierto),
-                      ),
+                        );
+                      },
                     );
                   },
-                );
-              },
+                ),
+              ),
             ),
           ),
         ],
@@ -219,12 +232,16 @@ class _ComprarEntradaScreenState extends State<ComprarEntradaScreen> {
     final ok = await entradasViewModel.comprarAsync(concierto, cantidad);
     if (!context.mounted) return;
     setState(() => _comprando = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok ? 'Compraste $cantidad entrada(s)' : 'No hay entradas disponibles',
-        ),
-      ),
-    );
+    final String mensaje;
+    if (ok) {
+      mensaje = 'Compraste $cantidad entrada(s)';
+    } else if (entradasViewModel.compraSinConfirmar) {
+      // Tardó demasiado: puede haberse hecho igual, no se dice "falló".
+      mensaje = _politicas.avisoCompraSinConfirmar;
+    } else {
+      mensaje = 'No hay entradas disponibles';
+    }
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(mensaje)));
   }
 }

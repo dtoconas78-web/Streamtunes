@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_entradas.dart';
 import 'package:streamtunes_demo/models/concierto.dart';
@@ -24,26 +25,50 @@ import 'package:streamtunes_demo/models/movimiento.dart';
 /// [uidActual], resuelto de forma diferida); sin sesión válida la lista
 /// queda vacía y nunca se exponen entradas de otros usuarios. Al cambiar la
 /// sesión hay que llamar a [actualizarSesion] para refiltrar. La caché
-/// arranca vacía y se llena con el primer snapshot; ante error del stream se
-/// conserva la última caché válida y se registra en [ultimoError].
-class RepositorioEntradasFirestore extends RepositorioEntradas {
-  RepositorioEntradasFirestore({required this._fuente, this.uidActual}) {
-    _susConciertos = _fuente
-        .snapshotsColeccion('conciertos')
-        .map(
-          (docs) => [
-            for (final d in docs) Concierto.fromMap(d.datos, id: d.id),
-          ],
-        )
-        .listen(_alCambiarConciertos, onError: _alError);
-    _susEntradas = _fuente
-        .snapshotsColeccion('entradas')
-        .map((docs) {
-          _ultimasEntradas = docs;
-          return _filtrarEntradas(docs);
-        })
-        .listen(_alCambiarEntradas, onError: _alError);
+/// arranca vacía y se llena con el primer snapshot ([estadoCarga], ver
+/// CargaRemota); ante error del stream se conserva la última caché válida y
+/// se puede [reintentar].
+///
+/// La compra espera como máximo [limiteCompra]. Si se pasa, lanza
+/// [TimeoutException]: la transacción NO se cancela (puede terminar igual),
+/// así que quien llama no puede decir "falló", solo "no se pudo confirmar".
+class RepositorioEntradasFirestore extends RepositorioEntradas
+    with CargaRemota {
+  RepositorioEntradasFirestore({
+    required this._fuente,
+    this.uidActual,
+    this.alFallarEscritura,
+    this.limiteCompra = const Duration(seconds: 20),
+  }) {
+    suscribir();
   }
+
+  @override
+  void suscribir() {
+    escuchar(
+      _fuente
+          .snapshotsColeccion('conciertos')
+          .map(
+            (docs) => [
+              for (final d in docs) Concierto.fromMap(d.datos, id: d.id),
+            ],
+          ),
+      _alCambiarConciertos,
+    );
+    escuchar(
+      _fuente.snapshotsColeccion('entradas').map((docs) {
+        _ultimasEntradas = docs;
+        return _filtrarEntradas(docs);
+      }),
+      _alCambiarEntradas,
+    );
+  }
+
+  /// Avisa cuando falla una escritura simple (la vista muestra el aviso).
+  final AlFallarEscritura? alFallarEscritura;
+
+  /// Cuánto se espera la confirmación de una compra.
+  final Duration limiteCompra;
 
   // Últimos documentos de `entradas` recibidos: al cambiar la sesión se
   // vuelven a filtrar sin esperar otro snapshot (el repo puede crearse antes
@@ -65,7 +90,8 @@ class RepositorioEntradasFirestore extends RepositorioEntradas {
     try {
       _alCambiarEntradas(_filtrarEntradas(_ultimasEntradas));
     } catch (e) {
-      _alError(e);
+      ultimoError = e;
+      debugPrint('RepositorioEntradasFirestore: no se pudo refiltrar: $e');
     }
   }
 
@@ -77,12 +103,6 @@ class RepositorioEntradasFirestore extends RepositorioEntradas {
 
   List<Concierto> _conciertos = [];
   List<Entrada> _entradas = [];
-  StreamSubscription<List<Concierto>>? _susConciertos;
-  StreamSubscription<List<Entrada>>? _susEntradas;
-
-  /// Último error de stream o de escritura (se conserva la última caché
-  /// válida).
-  Object? ultimoError;
 
   @override
   bool get soportaCompraAtomica => true;
@@ -103,14 +123,6 @@ class RepositorioEntradasFirestore extends RepositorioEntradas {
     if (listEquals(_entradas, lista)) return;
     _entradas = lista;
     notifyListeners();
-  }
-
-  void _alError(Object e) {
-    ultimoError = e;
-    debugPrint(
-      'RepositorioEntradasFirestore: error de stream '
-      '(se conserva la última caché válida): $e',
-    );
   }
 
   // ---- Compra atómica (única operación transaccional) ----
@@ -169,42 +181,52 @@ class RepositorioEntradasFirestore extends RepositorioEntradas {
         : _fuente.generarId('movimientos');
 
     try {
-      return await _fuente.runTransaction((txn) async {
-        // Idempotencia: comprobar ANTES de descontar si la operación ya se
-        // procesó (dentro de la misma transacción).
-        if (operacionId != null) {
-          final entradaPrevia = await txn.leer('entradas', entradaId);
-          final movimientoPrevio = await txn.leer('movimientos', movimientoId);
-          if (entradaPrevia != null && movimientoPrevio != null) {
-            return true; // ya procesada: no se repite nada
-          }
-          if (entradaPrevia != null || movimientoPrevio != null) {
-            return false; // estado inconsistente: se rechaza sin escribir
-          }
-        }
-        // 1) Leer el concierto dentro de la transacción.
-        final doc = await txn.leer('conciertos', conciertoId);
-        if (doc == null) return false; // concierto inexistente
-        final concierto = Concierto.fromMap(doc.datos, id: doc.id);
-        // 2-3) Validar cantidad y stock (nunca stock negativo).
-        if (cantidad <= 0 || cantidad > concierto.disponibles) return false;
-        // 4-6) Los tres cambios en UN SOLO commit atómico.
-        txn.set(
-          'conciertos',
-          conciertoId,
-          concierto.conDisponibles(concierto.disponibles - cantidad).toMap(),
-        );
-        txn.set('entradas', entradaId, {
-          ...entradaGenerada.toMap(),
-          'usuarioId': uid,
-          'conciertoId': conciertoId,
-        });
-        txn.set('movimientos', movimientoId, {
-          ...movimientoGenerado.toMap(),
-          'usuarioId': uid,
-        });
-        return true;
-      });
+      return await _fuente
+          .runTransaction((txn) async {
+            // Idempotencia: comprobar ANTES de descontar si la operación ya se
+            // procesó (dentro de la misma transacción).
+            if (operacionId != null) {
+              final entradaPrevia = await txn.leer('entradas', entradaId);
+              final movimientoPrevio = await txn.leer(
+                'movimientos',
+                movimientoId,
+              );
+              if (entradaPrevia != null && movimientoPrevio != null) {
+                return true; // ya procesada: no se repite nada
+              }
+              if (entradaPrevia != null || movimientoPrevio != null) {
+                return false; // estado inconsistente: se rechaza sin escribir
+              }
+            }
+            // 1) Leer el concierto dentro de la transacción.
+            final doc = await txn.leer('conciertos', conciertoId);
+            if (doc == null) return false; // concierto inexistente
+            final concierto = Concierto.fromMap(doc.datos, id: doc.id);
+            // 2-3) Validar cantidad y stock (nunca stock negativo).
+            if (cantidad <= 0 || cantidad > concierto.disponibles) return false;
+            // 4-6) Los tres cambios en UN SOLO commit atómico.
+            txn.set(
+              'conciertos',
+              conciertoId,
+              concierto
+                  .conDisponibles(concierto.disponibles - cantidad)
+                  .toMap(),
+            );
+            txn.set('entradas', entradaId, {
+              ...entradaGenerada.toMap(),
+              'usuarioId': uid,
+              'conciertoId': conciertoId,
+            });
+            txn.set('movimientos', movimientoId, {
+              ...movimientoGenerado.toMap(),
+              'usuarioId': uid,
+            });
+            return true;
+          })
+          .timeout(limiteCompra);
+    } on TimeoutException {
+      // No se sabe si se aplicó: lo decide quien llama (ver la clase).
+      rethrow;
     } catch (e) {
       ultimoError = e;
       debugPrint(
@@ -219,7 +241,14 @@ class RepositorioEntradasFirestore extends RepositorioEntradas {
 
   @override
   void agregarConcierto(Concierto concierto) {
-    unawaited(_escribir('conciertos', null, concierto.toMap()));
+    unawaited(
+      _escribir(
+        'conciertos',
+        null,
+        concierto.toMap(),
+        operacion: 'publicar el concierto',
+      ),
+    );
   }
 
   @override
@@ -229,15 +258,16 @@ class RepositorioEntradasFirestore extends RepositorioEntradas {
       _escribir('entradas', null, {
         ...entrada.toMap(),
         if (uid != null && uid.isNotEmpty) 'usuarioId': uid,
-      }),
+      }, operacion: 'guardar la entrada'),
     );
   }
 
   Future<void> _escribir(
     String coleccion,
     String? id,
-    Map<String, dynamic> datos,
-  ) async {
+    Map<String, dynamic> datos, {
+    required String operacion,
+  }) async {
     try {
       if (id == null) {
         await _fuente.agregarDocumento(coleccion, datos);
@@ -250,25 +280,7 @@ class RepositorioEntradasFirestore extends RepositorioEntradas {
         'RepositorioEntradasFirestore: falló la escritura en '
         '"$coleccion": $e',
       );
+      alFallarEscritura?.call(operacion);
     }
-  }
-
-  // ---- Liberación de recursos ----
-
-  @override
-  void dispose() {
-    unawaited(cerrar()); // cancel() es asíncrono; cerrar() hay que esperarla
-    super.dispose();
-  }
-
-  /// Cancela todas las suscripciones a snapshots. Hay que esperarla
-  /// (`await cerrar()`) para liberar de verdad.
-  Future<void> cerrar() async {
-    final a = _susConciertos?.cancel();
-    final b = _susEntradas?.cancel();
-    _susConciertos = null;
-    _susEntradas = null;
-    await a;
-    await b;
   }
 }

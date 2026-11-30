@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/repositorio_metricas.dart';
 import 'package:streamtunes_demo/data/services/datos_ejemplo.dart' as datos;
 import 'package:streamtunes_demo/models/metricas_cancion.dart';
@@ -22,6 +23,13 @@ class MetricasViewModel extends ChangeNotifier {
   }
 
   final RepositorioMetricas _repositorio;
+
+  /// Estado de la carga de los datos: la vista muestra cargando, los
+  /// datos, o el error con "Reintentar".
+  EstadoCarga get estadoCarga => _repositorio.estadoCarga;
+
+  /// Vuelve a pedir los datos (botón "Reintentar").
+  Future<void> reintentar() => _repositorio.reintentar();
   final MetricasDeEjemplo _deEjemplo;
   ResumenMetricas _resumenArtista = resumirMetricas(const []);
   int _version = 0;
@@ -29,6 +37,9 @@ class MetricasViewModel extends ChangeNotifier {
 
   /// true si los datos vienen de Firestore (todos los oyentes).
   bool get esRemoto => _repositorio.esRemoto;
+
+  /// Ya hay métricas para mostrar (de alguna canción).
+  bool get hayDatos => _repositorio.porCancion.isNotEmpty;
 
   /// Resumen de toda la música del artista.
   ResumenMetricas get resumenArtista => _resumenArtista;

@@ -10,6 +10,7 @@ import 'package:streamtunes_demo/viewmodels/metricas_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/barra_proporcion.dart';
+import 'package:streamtunes_demo/views/widgets/contenido_con_carga.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
@@ -109,22 +110,27 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
       ),
       body: ListenableBuilder(
         listenable: _metricas,
-        builder: (context, _) => SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _EncabezadoCancion(cancion: cancion, artista: perfil.nombre),
-              const SizedBox(height: 24),
-              if (_esDemo)
-                _MetricasDeEjemplo(
-                  cancion: cancion,
-                  reproducciones: _reproduccionesEnVivo,
-                  ejemplo: _metricas.deEjemplo,
-                )
-              else
-                _MetricasReales(resumen: _metricas.resumenDe(cancion.id)),
-            ],
+        builder: (context, _) => ContenidoConCarga(
+          estado: _metricas.estadoCarga,
+          hayDatos: _esDemo || _metricas.hayDatos,
+          onReintentar: () => unawaited(_metricas.reintentar()),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _EncabezadoCancion(cancion: cancion, artista: perfil.nombre),
+                const SizedBox(height: 24),
+                if (_esDemo)
+                  _MetricasDeEjemplo(
+                    cancion: cancion,
+                    reproducciones: _reproduccionesEnVivo,
+                    ejemplo: _metricas.deEjemplo,
+                  )
+                else
+                  _MetricasReales(resumen: _metricas.resumenDe(cancion.id)),
+              ],
+            ),
           ),
         ),
       ),
