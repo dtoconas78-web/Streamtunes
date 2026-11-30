@@ -21,14 +21,26 @@ class BannerSinConexion extends StatelessWidget {
       listenable: servicio,
       builder: (context, _) {
         if (servicio.estaConectado) return const SizedBox.shrink();
-        return Container(
-          width: double.infinity,
+        // Va arriba de todo, fuera de las pantallas: necesita su propio
+        // Material (estilo del texto) y dejar libre la barra de estado.
+        return Material(
           color: colorAcentoOscuro,
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-          child: Text(
-            (politicas ?? inyeccion.politicas).avisoSinConexion,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+          child: SafeArea(
+            bottom: false,
+            child: SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 6,
+                  horizontal: 12,
+                ),
+                child: Text(
+                  (politicas ?? inyeccion.politicas).avisoSinConexion,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                ),
+              ),
+            ),
           ),
         );
       },

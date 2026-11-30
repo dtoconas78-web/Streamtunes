@@ -88,6 +88,9 @@ class MiApp extends StatelessWidget {
                   Expanded(
                     child: MediaQuery.removePadding(
                       context: context,
+                      // Sin red, el banner ya ocupa la barra de estado: la
+                      // pantalla no deja ese espacio otra vez.
+                      removeTop: !servicioConectividad.estaConectado,
                       removeBottom: miniAqui,
                       child: child!,
                     ),

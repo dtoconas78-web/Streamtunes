@@ -7,6 +7,7 @@ import 'package:streamtunes_demo/plataforma/plataforma.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
+import 'package:streamtunes_demo/viewmodels/entradas_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/boton_perfil.dart';
 import 'package:streamtunes_demo/views/widgets/contenido_con_carga.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
@@ -232,15 +233,18 @@ class _ComprarEntradaScreenState extends State<ComprarEntradaScreen> {
     final ok = await entradasViewModel.comprarAsync(concierto, cantidad);
     if (!context.mounted) return;
     setState(() => _comprando = false);
-    final String mensaje;
-    if (ok) {
-      mensaje = 'Compraste $cantidad entrada(s)';
-    } else if (entradasViewModel.compraSinConfirmar) {
+    // ok == true solo si la compra salió; si no, el ViewModel dice por qué.
+    final resultado = ok
+        ? ResultadoCompra.exitosa
+        : entradasViewModel.ultimoResultadoCompra;
+    final mensaje = switch (resultado) {
+      ResultadoCompra.exitosa => 'Compraste $cantidad entrada(s)',
       // Tardó demasiado: puede haberse hecho igual, no se dice "falló".
-      mensaje = _politicas.avisoCompraSinConfirmar;
-    } else {
-      mensaje = 'No hay entradas disponibles';
-    }
+      ResultadoCompra.sinConfirmar => _politicas.avisoCompraSinConfirmar,
+      // Sin red o sin permiso: no es que no haya entradas.
+      ResultadoCompra.error => _politicas.avisoCompraFallida,
+      ResultadoCompra.rechazada || null => 'No hay entradas disponibles',
+    };
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(mensaje)));
   }

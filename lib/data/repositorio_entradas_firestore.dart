@@ -32,6 +32,9 @@ import 'package:streamtunes_demo/models/movimiento.dart';
 /// La compra espera como máximo [limiteCompra]. Si se pasa, lanza
 /// [TimeoutException]: la transacción NO se cancela (puede terminar igual),
 /// así que quien llama no puede decir "falló", solo "no se pudo confirmar".
+/// Si la transacción falla (sin red, permisos), el error también se deja
+/// pasar: devolver false queda solo para "no se puede comprar" (sin stock,
+/// cantidad inválida, sin sesión).
 class RepositorioEntradasFirestore extends RepositorioEntradas
     with CargaRemota {
   RepositorioEntradasFirestore({
@@ -228,12 +231,14 @@ class RepositorioEntradasFirestore extends RepositorioEntradas
       // No se sabe si se aplicó: lo decide quien llama (ver la clase).
       rethrow;
     } catch (e) {
+      // Sin red, permisos...: no se aplicó ningún cambio parcial. El error
+      // se deja pasar para que el ViewModel no lo confunda con "sin stock".
       ultimoError = e;
       debugPrint(
         'RepositorioEntradasFirestore: la compra atómica falló '
         '(no se aplicó ningún cambio parcial): $e',
       );
-      return false;
+      rethrow;
     }
   }
 

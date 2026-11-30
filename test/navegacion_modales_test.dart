@@ -58,6 +58,26 @@ void main() {
     expect(estadoNavegacion.hayModalAbierto, isFalse);
   });
 
+  testWidgets('el menú desplegable (perfil) también cuenta como modal, '
+      'no como pantalla nueva', (tester) async {
+    await montar(tester);
+    unawaited(
+      showMenu<void>(
+        context: contexto(),
+        position: const RelativeRect.fromLTRB(100, 100, 0, 0),
+        items: const [PopupMenuItem<void>(child: Text('Configuración'))],
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Si contara como pantalla, el mini-reproductor se movería abajo de la
+    // barra inferior en vez de ocultarse.
+    expect(estadoNavegacion.hayModalAbierto, isTrue);
+
+    navegadorKey.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(estadoNavegacion.hayModalAbierto, isFalse);
+  });
+
   testWidgets('una hoja abierta desde el reproductor grande no lo da por '
       'cerrado', (tester) async {
     await montar(tester);

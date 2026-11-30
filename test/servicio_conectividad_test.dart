@@ -82,4 +82,34 @@ void main() {
     servicio.dispose();
     await fuente.cerrar();
   });
+
+  testWidgets('el banner tiene su propio Material y deja libre la barra de '
+      'estado', (tester) async {
+    final fuente = FuenteConectividadFalsa(estado: false);
+    final servicio = ServicioConectividad(fuente: fuente);
+    // Fuera de las pantallas, como en main.dart: sin Material ni Scaffold
+    // arriba (por eso antes el texto salía subrayado en amarillo).
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(padding: EdgeInsets.only(top: 24)),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(children: [BannerSinConexion(servicio: servicio)]),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final texto = find.text(politicas.avisoSinConexion);
+    expect(texto, findsOneWidget);
+    expect(
+      find.ancestor(of: texto, matching: find.byType(Material)),
+      findsOneWidget,
+    );
+    // El texto empieza debajo de la barra de estado (24 px).
+    expect(tester.getTopLeft(texto).dy, greaterThanOrEqualTo(24));
+
+    servicio.dispose();
+    await fuente.cerrar();
+  });
 }
