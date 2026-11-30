@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences/util/legacy_to_async_migration_util.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:streamtunes_demo/data/services/base_datos_local.dart';
+import 'package:streamtunes_demo/services/preferencias_resistentes.dart';
 
 /// Guardado local en el celular, con el mismo criterio que
 /// `firebaseInicializado`: si main() logró abrirlo, inyeccion.dart usa los
@@ -12,7 +13,8 @@ import 'package:streamtunes_demo/data/services/base_datos_local.dart';
 /// - [preferenciasLocales]: valores chicos (seguidos, "me gusta",
 ///   configuración, ciudad). Es [SharedPreferencesAsync]: no tiene caché
 ///   por isolate, así la app y la tarea de workmanager (que corre en otro
-///   isolate) leen siempre lo mismo.
+///   isolate) leen siempre lo mismo. Se recupera si pierde la conexión con
+///   el plugin (ver PreferenciasResistentes).
 /// - [baseDatosLocal]: datos estructurados en SQLite (playlists).
 SharedPreferencesAsync? preferenciasLocales;
 Database? baseDatosLocal;
@@ -26,7 +28,7 @@ const String claveMigracionPreferencias = 'streamtunes.migracion.prefsAsync';
 /// lanza: ante un error, esa parte queda en memoria.
 Future<void> inicializarPersistenciaLocal() async {
   try {
-    final prefs = SharedPreferencesAsync();
+    final prefs = crearPreferencias();
     await _migrarPreferenciasViejas();
     preferenciasLocales = prefs;
   } catch (e) {

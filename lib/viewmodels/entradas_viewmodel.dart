@@ -26,6 +26,21 @@ import 'package:streamtunes_demo/utils/reloj.dart';
 // - false (memoria): delega en `comprar` (descuenta stock + entrada + movimiento).
 // - true (Firestore): una única `descontarDisponiblesAsync` transaccional que
 //   descuenta stock y crea entrada y movimiento juntos, asociados al uid.
+/// Qué pasó con una compra.
+enum ResultadoCompra {
+  /// Se compró.
+  exitosa,
+
+  /// No se puede comprar: sin stock, cantidad inválida o sin sesión.
+  rechazada,
+
+  /// Tardó demasiado en confirmarse: puede haberse hecho igual.
+  sinConfirmar,
+
+  /// Falló (sin red, permisos): no se hizo.
+  error,
+}
+
 class EntradasViewModel extends ChangeNotifier {
   EntradasViewModel({
     required this._repositorioEntradas,
@@ -134,28 +149,41 @@ class EntradasViewModel extends ChangeNotifier {
   /// recordatorio del concierto en segundo plano (un fallo ahí no afecta la
   /// compra, que ya quedó hecha).
   ///
-  /// Si la confirmación tarda demasiado (TimeoutException del repositorio),
-  /// devuelve false y deja [compraSinConfirmar] en true: la compra puede
-  /// haberse hecho igual, así que la vista no dice "falló" sino que pide
-  /// revisar "Mis entradas" antes de volver a comprar.
+  /// Además deja en [ultimoResultadoCompra] qué pasó, para que la vista no
+  /// confunda "no hay entradas" con un error:
+  /// - si la confirmación tarda demasiado (TimeoutException), la compra puede
+  ///   haberse hecho igual: [ResultadoCompra.sinConfirmar];
+  /// - si falla (sin red, permisos), no se hizo: [ResultadoCompra.error].
   Future<bool> comprarAsync(Concierto concierto, int cantidad) async {
-    _compraSinConfirmar = false;
     final bool ok;
     try {
       ok = await _comprarAsync(concierto, cantidad);
     } on TimeoutException {
-      _compraSinConfirmar = true;
-      notifyListeners();
-      return false;
+      return _terminarCompra(ResultadoCompra.sinConfirmar);
+    } catch (e) {
+      debugPrint('La compra falló: $e');
+      return _terminarCompra(ResultadoCompra.error);
     }
     if (ok) _programarRecordatorio(concierto);
-    return ok;
+    return _terminarCompra(
+      ok ? ResultadoCompra.exitosa : ResultadoCompra.rechazada,
+    );
   }
 
-  bool _compraSinConfirmar = false;
+  bool _terminarCompra(ResultadoCompra resultado) {
+    _ultimoResultadoCompra = resultado;
+    notifyListeners();
+    return resultado == ResultadoCompra.exitosa;
+  }
+
+  ResultadoCompra? _ultimoResultadoCompra;
+
+  /// Qué pasó con la última compra (null = todavía ninguna).
+  ResultadoCompra? get ultimoResultadoCompra => _ultimoResultadoCompra;
 
   /// La última compra no se pudo confirmar a tiempo (ver [comprarAsync]).
-  bool get compraSinConfirmar => _compraSinConfirmar;
+  bool get compraSinConfirmar =>
+      _ultimoResultadoCompra == ResultadoCompra.sinConfirmar;
 
   void _programarRecordatorio(Concierto concierto) {
     final recordatorios = _recordatorios;

@@ -6,6 +6,7 @@ import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_catalogo.dart';
 import 'package:streamtunes_demo/data/repositorio_catalogo_firestore.dart';
+import 'package:streamtunes_demo/data/repositorio_entradas.dart';
 import 'package:streamtunes_demo/data/repositorio_entradas_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_movimientos.dart';
 import 'package:streamtunes_demo/data/repositorio_movimientos_firestore.dart';
@@ -63,11 +64,17 @@ class _FuenteControlada implements FuenteFirestore {
     return 'nuevo';
   }
 
-  // El servidor no contesta: la transacción no termina nunca.
+  /// Si está, la transacción falla enseguida con este error (sin red).
+  Object? errorEnTransaccion;
+
+  // Si no, el servidor no contesta: la transacción no termina nunca.
   @override
   Future<T> runTransaction<T>(
     Future<T> Function(TransaccionFirestore txn) actualizar,
-  ) => Completer<T>().future;
+  ) async {
+    if (errorEnTransaccion != null) throw errorEnTransaccion!;
+    return Completer<T>().future;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -82,6 +89,15 @@ Cancion _cancion(String id) => Cancion(
   lugar: 'Mendoza, AR',
   horarioPico: '20hs',
   colorPortada: 0xFF000000,
+);
+
+Concierto _concierto({int disponibles = 10}) => Concierto(
+  id: 'k1',
+  nombre: 'Show',
+  lugar: 'Teatro',
+  fecha: DateTime(2027),
+  precio: 1000,
+  disponibles: disponibles,
 );
 
 void main() {
@@ -248,20 +264,48 @@ void main() {
         repositorioMovimientos: RepositorioMovimientosMemoria(movimientos: []),
         uidActual: () => 'u1',
       );
-      final concierto = Concierto(
-        id: 'k1',
-        nombre: 'Show',
-        lugar: 'Teatro',
-        fecha: DateTime(2027),
-        precio: 1000,
-        disponibles: 10,
-      );
-
-      final ok = await vm.comprarAsync(concierto, 1);
+      final ok = await vm.comprarAsync(_concierto(), 1);
 
       expect(ok, isFalse);
       expect(vm.compraSinConfirmar, isTrue);
+      expect(vm.ultimoResultadoCompra, ResultadoCompra.sinConfirmar);
       await repo.cerrar();
+    });
+
+    test('si falla (sin red), es un error y no "sin entradas"', () async {
+      final fuente = _FuenteControlada()
+        ..errorEnTransaccion = StateError('unavailable');
+      final repo = RepositorioEntradasFirestore(
+        fuente: fuente,
+        uidActual: () => 'u1',
+      );
+      final vm = EntradasViewModel(
+        repositorioEntradas: repo,
+        repositorioMovimientos: RepositorioMovimientosMemoria(movimientos: []),
+        uidActual: () => 'u1',
+      );
+
+      final ok = await vm.comprarAsync(_concierto(), 1);
+
+      expect(ok, isFalse);
+      expect(vm.ultimoResultadoCompra, ResultadoCompra.error);
+      expect(vm.compraSinConfirmar, isFalse);
+      await repo.cerrar();
+    });
+
+    test('sin stock se rechaza (no es un error)', () async {
+      final vm = EntradasViewModel(
+        repositorioEntradas: RepositorioEntradasMemoria(
+          conciertos: [_concierto(disponibles: 0)],
+          entradas: [],
+        ),
+        repositorioMovimientos: RepositorioMovimientosMemoria(movimientos: []),
+      );
+
+      final ok = await vm.comprarAsync(_concierto(disponibles: 0), 1);
+
+      expect(ok, isFalse);
+      expect(vm.ultimoResultadoCompra, ResultadoCompra.rechazada);
     });
   });
 

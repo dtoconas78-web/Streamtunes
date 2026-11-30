@@ -3,13 +3,13 @@ import 'dart:ui';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/widgets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_configuracion.dart';
 import 'package:streamtunes_demo/data/repositorio_metricas.dart';
 import 'package:streamtunes_demo/data/reproducciones_dao.dart';
 import 'package:streamtunes_demo/data/services/base_datos_local.dart';
 import 'package:streamtunes_demo/firebase_options.dart';
+import 'package:streamtunes_demo/services/preferencias_resistentes.dart';
 import 'package:streamtunes_demo/services/servicio_notificaciones.dart';
 import 'package:streamtunes_demo/services/sincronizacion_metricas.dart';
 import 'package:streamtunes_demo/services/tareas_segundo_plano.dart';
@@ -86,7 +86,7 @@ void callbackDispatcher() {
     try {
       // SharedPreferencesAsync no tiene caché por isolate: lee siempre lo
       // último que guardó la app (no hace falta reload()).
-      final prefs = SharedPreferencesAsync();
+      final prefs = crearPreferencias();
       final configuracion = RepositorioConfiguracionPreferencias(prefs: prefs);
       await configuracion.cargar();
       // Si el usuario desactivó las notificaciones, no se hace nada.

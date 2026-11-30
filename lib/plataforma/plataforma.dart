@@ -121,6 +121,10 @@ class Politicas {
   String avisoErrorGuardado(String operacion) =>
       'No se pudo $operacion. Probá de nuevo.';
 
+  /// Cuando la compra falló (sin red, permisos): no se hizo.
+  String get avisoCompraFallida =>
+      'No se pudo hacer la compra. Revisá tu conexión y probá de nuevo.';
+
   /// Cuando la compra tardó demasiado en confirmarse: puede haberse hecho
   /// igual, así que no se dice que falló.
   String get avisoCompraSinConfirmar =>

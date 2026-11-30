@@ -66,9 +66,11 @@ final EstadoNavegacion estadoNavegacion = EstadoNavegacion();
 // reproductor grande está abierto (una hoja abierta desde él no lo cierra),
 // solo ocultan el mini-reproductor mientras están.
 class ObservadorReproductor extends NavigatorObserver {
-  /// Rutas que tapan la pantalla sin reemplazarla.
-  static bool esModal(Route<dynamic> route) =>
-      route is ModalBottomSheetRoute || route is RawDialogRoute;
+  /// Rutas que tapan la pantalla sin reemplazarla: hojas, diálogos y menús
+  /// desplegables (todas son PopupRoute). El menú del perfil es una
+  /// PopupMenuRoute: antes contaba como pantalla nueva y el mini-reproductor
+  /// se pasaba abajo de la barra inferior mientras estaba abierto.
+  static bool esModal(Route<dynamic> route) => route is PopupRoute;
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
