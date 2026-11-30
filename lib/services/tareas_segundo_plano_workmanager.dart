@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/widgets.dart';
@@ -76,6 +78,9 @@ class ServicioTareasWorkmanager implements ServicioTareasSegundoPlano {
 void callbackDispatcher() {
   Workmanager().executeTask((tarea, _) async {
     WidgetsFlutterBinding.ensureInitialized();
+    // Registra los plugins en ESTE isolate (shared_preferences, sqflite,
+    // Firebase...): sin esto, un plugin puede fallar dentro de la tarea.
+    DartPluginRegistrant.ensureInitialized();
     if (tarea == tareaSincronizarMetricas) return _sincronizarMetricas();
     if (tarea != tareaVerificarNovedades) return true; // tarea desconocida
     try {

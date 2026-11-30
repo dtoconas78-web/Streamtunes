@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:streamtunes_demo/models/concierto.dart';
 import 'package:streamtunes_demo/services/servicio_recordatorios.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
+import 'package:streamtunes_demo/utils/reloj.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 /// Servicio de notificaciones locales de la app.
@@ -29,10 +30,14 @@ abstract class ServicioNotificaciones {
 /// Implementación real con flutter_local_notifications (Android).
 class ServicioNotificacionesLocal
     implements ServicioNotificaciones, ServicioRecordatorios {
-  ServicioNotificacionesLocal({FlutterLocalNotificationsPlugin? plugin})
-    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  ServicioNotificacionesLocal({
+    FlutterLocalNotificationsPlugin? plugin,
+    this._reloj = const RelojDelSistema(),
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
+  // "Ahora" para decidir si el recordatorio ya pasó (inyectable en tests).
+  final Reloj _reloj;
 
   static const int _idReproduccion = 1;
   static const int _idNovedades = 2;
@@ -125,7 +130,7 @@ class ServicioNotificacionesLocal
   /// conocer la zona horaria del dispositivo.
   @override
   Future<void> programarRecordatorioConcierto(Concierto concierto) async {
-    final momento = momentoRecordatorio(concierto.fecha, DateTime.now());
+    final momento = momentoRecordatorio(concierto.fecha, _reloj.ahora());
     if (momento == null) return;
     await inicializar();
     await _plugin.zonedSchedule(
