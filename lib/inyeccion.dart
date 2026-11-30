@@ -43,6 +43,7 @@ import 'package:streamtunes_demo/services/servicio_conectividad.dart';
 import 'package:streamtunes_demo/services/servicio_notificaciones.dart';
 import 'package:streamtunes_demo/services/servicio_recordatorios.dart';
 import 'package:streamtunes_demo/services/sincronizacion_metricas.dart';
+import 'package:streamtunes_demo/services/sincronizador_recordatorios.dart';
 import 'package:streamtunes_demo/services/tareas_segundo_plano.dart';
 import 'package:streamtunes_demo/services/tareas_segundo_plano_workmanager.dart';
 import 'package:streamtunes_demo/utils/reloj.dart';
@@ -302,7 +303,7 @@ void inicializarCicloVida() {
 /// a segundo plano). En la app es el plugin real; en los tests se inyecta uno
 /// falso. Hay que inicializarlo una vez al arrancar (ver main.dart).
 final ServicioNotificacionesLocal _notificacionesLocal =
-    ServicioNotificacionesLocal();
+    ServicioNotificacionesLocal(reloj: reloj);
 final ServicioNotificaciones servicioNotificaciones = _notificacionesLocal;
 
 /// Permiso, recordatorios de conciertos y novedades (misma instancia real).
@@ -527,17 +528,36 @@ final SeguimientoViewModel seguimientoViewModel = SeguimientoViewModel(
   repositorioCatalogo: repositorioCatalogo,
   repositorioSeguimiento: repositorioSeguimiento,
 );
+// Capacidad real + preferencia del usuario (se consulta en cada uso).
+bool _recordatoriosActivos() =>
+    capacidades.notificacionesProgramadas &&
+    configuracionViewModel.notificaciones;
+
 final EntradasViewModel entradasViewModel = EntradasViewModel(
   repositorioEntradas: repositorioEntradas,
   repositorioMovimientos: repositorioMovimientos,
   reloj: reloj,
   uidActual: _uidSesionValida,
   recordatorios: servicioRecordatorios,
-  // Se consulta en cada compra: capacidad real + preferencia del usuario.
-  recordatoriosActivos: () =>
-      capacidades.notificacionesProgramadas &&
-      configuracionViewModel.notificaciones,
+  recordatoriosActivos: _recordatoriosActivos,
 );
+
+/// Vuelve a programar los recordatorios de conciertos cuando cambian las
+/// entradas (iniciar o cerrar sesión, otro celular) o la preferencia de
+/// notificaciones. Solo con el plugin listo; en los tests no se activa.
+void inicializarRecordatorios() {
+  if (!_notificacionesListas) return;
+  unawaited(
+    SincronizadorRecordatorios(
+      recordatorios: servicioRecordatorios,
+      entradas: () => entradasViewModel.entradasCompradas,
+      activos: _recordatoriosActivos,
+      cambios: Listenable.merge([entradasViewModel, configuracionViewModel]),
+      reloj: reloj,
+    ).sincronizar(),
+  );
+}
+
 final VentasViewModel ventasViewModel = VentasViewModel(
   repositorio: repositorioMovimientos,
   reloj: reloj,

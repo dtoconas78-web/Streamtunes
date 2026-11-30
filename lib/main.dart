@@ -33,6 +33,9 @@ Future<void> main() async {
   await inicializarTareasSegundoPlano();
   // Aviso al artista cuando recibe una donación (con la app abierta).
   inicializarAvisoDonaciones();
+  // Reprograma los recordatorios de conciertos según las entradas y la
+  // preferencia (al cambiar de sesión o de celular, ver inyeccion.dart).
+  inicializarRecordatorios();
   // Sube las reproducciones contadas a las métricas (ver inyeccion.dart).
   inicializarMetricas();
   // Audio real: suena la música, también en segundo plano (ver inyeccion.dart).
