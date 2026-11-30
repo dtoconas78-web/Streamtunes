@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/playlist.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/views/widgets/boton_modo_reproduccion.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
@@ -13,19 +13,13 @@ import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 // Pantalla de una playlist del oyente: reproducirla (en orden, aleatorio o
 // solo la elegida), agregar canciones del catálogo, sacar canciones y
 // renombrar/eliminar.
-class PantallaPlaylist extends StatelessWidget {
+class PlaylistScreen extends StatelessWidget {
   final Playlist playlist;
 
-  const PantallaPlaylist({super.key, required this.playlist});
-
-  // Ids de la playlist -> índices en el catálogo (para reproducir la cola).
-  List<int> _indicesDe(Playlist p) => [
-    for (final id in p.cancionIds)
-      catalogo.canciones.indexWhere((c) => c.id == id),
-  ].where((i) => i >= 0).toList();
+  const PlaylistScreen({super.key, required this.playlist});
 
   void _reproducirDesde(Playlist p, int posicion) {
-    final indices = _indicesDe(p);
+    final indices = catalogo.indicesDe(p.cancionIds);
     if (indices.isEmpty) return;
     reproductor.reproducirCola(indices, inicio: posicion);
   }
@@ -153,7 +147,7 @@ class PantallaPlaylist extends StatelessWidget {
       listenable: playlistsViewModel,
       builder: (context, _) {
         final p = playlistsViewModel.porId(playlist.id) ?? playlist;
-        final indices = _indicesDe(p);
+        final indices = catalogo.indicesDe(p.cancionIds);
         return Scaffold(
           appBar: AppBar(
             title: Text(p.nombre),
@@ -186,7 +180,7 @@ class PantallaPlaylist extends StatelessWidget {
               // Encabezado: portada, nombre, cantidad y acciones.
               Row(
                 children: [
-                  PortadaCuadrada(
+                  const PortadaCuadrada(
                     color: colorAcento,
                     tamano: 110,
                     radio: 14,

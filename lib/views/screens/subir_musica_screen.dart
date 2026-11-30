@@ -3,25 +3,37 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/cancion.dart';
-import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
+import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/seccion_audio.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
+import 'package:streamtunes_demo/views/widgets/texto_error_campo.dart';
 
 // Pantalla Subir música: una canción suelta o un álbum.
-class PantallaSubirMusica extends StatefulWidget {
-  const PantallaSubirMusica({super.key});
+class SubirMusicaScreen extends StatefulWidget {
+  const SubirMusicaScreen({super.key});
 
   @override
-  State<PantallaSubirMusica> createState() => _PantallaSubirMusicaState();
+  State<SubirMusicaScreen> createState() => _SubirMusicaScreenState();
 }
 
-class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
+// Archivo de audio simulado: entre 2 y 5 minutos, y entre 3 y 9 MB.
+const _duracionMinimaSimulada = 120; // segundos
+const _rangoDuracionSimulada = 180; // segundos
+const _pesoMinimoSimuladoMb = 3.0;
+const _rangoPesoSimuladoMb = 6.0;
+
+// Subida simulada: la barra avanza un [_avancePorTick] cada [_intervaloSubida].
+const _intervaloSubida = Duration(milliseconds: 120);
+const _avancePorTick = 0.05;
+
+class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
   final _formKey = GlobalKey<FormState>();
   final _tituloCtrl = TextEditingController();
   final _anioCtrl = TextEditingController(text: DateTime.now().year.toString());
@@ -105,7 +117,8 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
     }
   }
 
-  // SIMULADO: crea un archivo falso con duración y peso al azar.
+  // SIMULADO: crea un archivo falso con duración y peso al azar, dentro de
+  // los rangos de [_duracionMinimaSimulada] y [_pesoMinimoSimuladoMb].
   // Con el paquete file_picker, acá se abre el selector de archivos de audio
   // y se validan el peso y la duración máximos.
   void _agregarPista() {
@@ -114,8 +127,10 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
       _pistas.add(
         PistaBorrador(
           archivo: 'audio_$_contadorArchivos.mp3',
-          segundos: 120 + _azar.nextInt(181),
-          mb: 3 + _azar.nextDouble() * 6,
+          segundos:
+              _duracionMinimaSimulada +
+              _azar.nextInt(_rangoDuracionSimulada + 1),
+          mb: _pesoMinimoSimuladoMb + _azar.nextDouble() * _rangoPesoSimuladoMb,
         ),
       );
       _errorAudio = false;
@@ -143,8 +158,8 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
   }
 
   void _iniciarAvance() {
-    _timer ??= Timer.periodic(const Duration(milliseconds: 120), (timer) {
-      setState(() => _progreso = min(1.0, _progreso + 0.05));
+    _timer ??= Timer.periodic(_intervaloSubida, (timer) {
+      setState(() => _progreso = min(1.0, _progreso + _avancePorTick));
       if (_progreso >= 1) {
         timer.cancel();
         _terminar();
@@ -193,38 +208,11 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
       );
     }
 
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _esAlbum ? 'Álbum "$titulo" publicado' : '"$titulo" publicada',
-        ),
-      ),
+    mostrarAviso(
+      context,
+      _esAlbum ? 'Álbum "$titulo" publicado' : '"$titulo" publicada',
     );
     Navigator.pop(context);
-  }
-
-  Widget _tituloSeccion(String texto) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
-        texto,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-      ),
-    );
-  }
-
-  Widget _error(String texto) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 12, top: 6),
-      child: Text(
-        texto,
-        style: TextStyle(
-          fontSize: 12,
-          color: Theme.of(context).colorScheme.error,
-        ),
-      ),
-    );
   }
 
   @override
@@ -245,33 +233,10 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<bool>(
-                        segments: const [
-                          ButtonSegment(
-                            value: false,
-                            label: Text('Canción'),
-                            icon: Icon(Icons.music_note),
-                          ),
-                          ButtonSegment(
-                            value: true,
-                            label: Text('Álbum'),
-                            icon: Icon(Icons.album),
-                          ),
-                        ],
-                        selected: {_esAlbum},
-                        onSelectionChanged: (seleccion) =>
-                            _cambiarModo(seleccion.first),
-                        style: SegmentedButton.styleFrom(
-                          selectedBackgroundColor: colorAcento,
-                          selectedForegroundColor: Colors.black,
-                        ),
-                      ),
-                    ),
+                    _SelectorTipo(esAlbum: _esAlbum, onCambiar: _cambiarModo),
                     const SizedBox(height: 28),
 
-                    _tituloSeccion(_esAlbum ? 'Canciones del álbum' : 'Audio'),
+                    _TituloSeccion(_esAlbum ? 'Canciones del álbum' : 'Audio'),
                     _esAlbum
                         ? AudioAlbum(
                             pistas: _pistas,
@@ -284,7 +249,7 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
                             onQuitar: () => _quitarPista(0),
                           ),
                     if (_errorAudio)
-                      _error(
+                      TextoErrorCampo(
                         _esAlbum
                             ? 'Sumá al menos 2 canciones'
                             : 'Seleccioná el archivo de audio',
@@ -298,86 +263,15 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
                     ),
                     const SizedBox(height: 28),
 
-                    _tituloSeccion('Portada'),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: [
-                        for (final color in coloresPortada)
-                          GestureDetector(
-                            onTap: () => setState(() => _colorPortada = color),
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: color,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: _colorPortada == color
-                                      ? Colors.white
-                                      : Colors.transparent,
-                                  width: 3,
-                                ),
-                              ),
-                              child: _colorPortada == color
-                                  ? const Icon(Icons.check, color: Colors.black)
-                                  : null,
-                            ),
-                          ),
-                      ],
+                    const _TituloSeccion('Portada'),
+                    _SelectorColorPortada(
+                      seleccionado: _colorPortada,
+                      onElegir: (color) =>
+                          setState(() => _colorPortada = color),
                     ),
                     const SizedBox(height: 12),
                     // Foto de portada opcional: si hay, reemplaza al color.
-                    ListenableBuilder(
-                      listenable: _portada,
-                      builder: (context, _) => Row(
-                        children: [
-                          if (_portada.ruta != null) ...[
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.file(
-                                File(_portada.ruta!),
-                                width: 56,
-                                height: 56,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                          ],
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: colorAcento,
-                                side: const BorderSide(color: colorAcento),
-                              ),
-                              icon: _portada.cargando
-                                  ? const SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(Icons.add_a_photo),
-                              label: Text(
-                                _portada.ruta == null
-                                    ? 'Agregar foto de portada'
-                                    : 'Cambiar foto',
-                              ),
-                              onPressed: _portada.cargando
-                                  ? null
-                                  : () => unawaited(
-                                      cambiarFoto(
-                                        context,
-                                        _portada,
-                                        titulo: 'Foto de portada',
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _FotoPortada(portada: _portada),
                     const Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(
@@ -387,7 +281,7 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
                     ),
                     const SizedBox(height: 28),
 
-                    _tituloSeccion('Datos'),
+                    const _TituloSeccion('Datos'),
                     TextFormField(
                       controller: _tituloCtrl,
                       maxLength: 60,
@@ -408,15 +302,7 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
                         keyboardType: TextInputType.number,
                         decoration: decoracionFormulario('Año')
                             .copyWith(counterText: ''),
-                        validator: (valor) {
-                          final anio = int.tryParse((valor ?? '').trim());
-                          if (anio == null ||
-                              anio < 1950 ||
-                              anio > DateTime.now().year + 1) {
-                            return 'Ingresá un año válido';
-                          }
-                          return null;
-                        },
+                        validator: validarAnioAlbum,
                       ),
                     ],
                     const SizedBox(height: 12),
@@ -462,23 +348,7 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
 
                     // Mientras sube muestra el progreso; si no, el botón.
                     if (_subiendo)
-                      Column(
-                        children: [
-                          LinearProgressIndicator(
-                            value: _progreso,
-                            minHeight: 6,
-                            color: colorAcento,
-                            backgroundColor: colorTarjeta,
-                          ),
-                          const SizedBox(height: 8),
-                          Center(
-                            child: Text(
-                              'Subiendo... ${(_progreso * 100).round()}%',
-                              style: const TextStyle(color: Colors.grey),
-                            ),
-                          ),
-                        ],
-                      )
+                      _ProgresoSubida(progreso: _progreso)
                     else
                       BotonPrincipal(texto: 'Publicar', onPressed: _publicar),
                   ],
@@ -488,6 +358,189 @@ class _PantallaSubirMusicaState extends State<PantallaSubirMusica> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _TituloSeccion extends StatelessWidget {
+  const _TituloSeccion(this.texto);
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        texto,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+}
+
+// Elige entre subir una canción suelta o un álbum.
+class _SelectorTipo extends StatelessWidget {
+  const _SelectorTipo({required this.esAlbum, required this.onCambiar});
+
+  final bool esAlbum;
+  final ValueChanged<bool> onCambiar;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<bool>(
+        segments: const [
+          ButtonSegment(
+            value: false,
+            label: Text('Canción'),
+            icon: Icon(Icons.music_note),
+          ),
+          ButtonSegment(
+            value: true,
+            label: Text('Álbum'),
+            icon: Icon(Icons.album),
+          ),
+        ],
+        selected: {esAlbum},
+        onSelectionChanged: (seleccion) => onCambiar(seleccion.first),
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: colorAcento,
+          selectedForegroundColor: Colors.black,
+        ),
+      ),
+    );
+  }
+}
+
+// Muestras de color para la portada; la elegida lleva borde y tilde.
+class _SelectorColorPortada extends StatelessWidget {
+  const _SelectorColorPortada({
+    required this.seleccionado,
+    required this.onElegir,
+  });
+
+  final Color seleccionado;
+  final ValueChanged<Color> onElegir;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        for (final color in coloresPortada)
+          GestureDetector(
+            onTap: () => onElegir(color),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: seleccionado == color
+                      ? Colors.white
+                      : Colors.transparent,
+                  width: 3,
+                ),
+              ),
+              child: seleccionado == color
+                  ? const Icon(Icons.check, color: Colors.black)
+                  : null,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// Miniatura de la foto de portada (si hay) y el botón para elegirla.
+class _FotoPortada extends StatelessWidget {
+  const _FotoPortada({required this.portada});
+
+  final FotoViewModel portada;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: portada,
+      builder: (context, _) {
+        final ruta = portada.ruta;
+        return Row(
+          children: [
+            if (ruta != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.file(
+                  File(ruta),
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: colorAcento,
+                  side: const BorderSide(color: colorAcento),
+                ),
+                icon: portada.cargando
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.add_a_photo),
+                label: Text(
+                  ruta == null ? 'Agregar foto de portada' : 'Cambiar foto',
+                ),
+                onPressed: portada.cargando
+                    ? null
+                    : () => unawaited(
+                        cambiarFoto(
+                          context,
+                          portada,
+                          titulo: 'Foto de portada',
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// Barra y porcentaje mientras se "sube" la música.
+class _ProgresoSubida extends StatelessWidget {
+  const _ProgresoSubida({required this.progreso});
+
+  /// Entre 0 y 1.
+  final double progreso;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        LinearProgressIndicator(
+          value: progreso,
+          minHeight: 6,
+          color: colorAcento,
+          backgroundColor: colorTarjeta,
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: Text(
+            'Subiendo... ${(progreso * 100).round()}%',
+            style: const TextStyle(color: Colors.grey),
+          ),
+        ),
+      ],
     );
   }
 }

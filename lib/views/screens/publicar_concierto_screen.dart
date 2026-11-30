@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:streamtunes_demo/theme/colores.dart';
-import 'package:streamtunes_demo/utils/formularios.dart';
-import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
+import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/utils/formatos.dart';
+import 'package:streamtunes_demo/utils/formularios.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 
 // Publicar un concierto desde el artista: aparece al toque en
@@ -48,10 +49,7 @@ class _PublicarConciertoScreenState extends State<PublicarConciertoScreen> {
   void _publicar() {
     if (!_formKey.currentState!.validate() || _fecha == null) {
       if (_fecha == null) {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Elegí la fecha del concierto')),
-        );
+        mostrarAviso(context, 'Elegí la fecha del concierto');
       }
       return;
     }
@@ -62,13 +60,9 @@ class _PublicarConciertoScreenState extends State<PublicarConciertoScreen> {
       precio: double.parse(_precioCtrl.text.replaceAll(',', '')),
       disponibles: int.parse(_disponiblesCtrl.text.trim()),
     );
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Concierto "${_nombreCtrl.text.trim()}" publicado: ya se puede comprar entrada',
-        ),
-      ),
+    mostrarAviso(
+      context,
+      'Concierto "${_nombreCtrl.text.trim()}" publicado: ya se puede comprar entrada',
     );
     Navigator.pop(context);
   }

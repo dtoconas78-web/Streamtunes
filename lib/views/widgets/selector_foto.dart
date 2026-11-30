@@ -6,6 +6,7 @@ import 'package:streamtunes_demo/plataforma/plataforma.dart';
 import 'package:streamtunes_demo/services/fuente_de_fotos.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 
 /// Pregunta de dónde sacar la foto (cámara o galería, y "Quitar" si ya hay
 /// una) y se la pide a [vm]. Avisa con un SnackBar si no está disponible o
@@ -20,9 +21,7 @@ Future<void> cambiarFoto(
 }) async {
   final caps = capacidades ?? inyeccion.capacidades;
   final pols = politicas ?? inyeccion.politicas;
-  void avisar(String texto) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(texto)));
+  void avisar(String texto) => mostrarAviso(context, texto);
 
   if (!caps.camara) {
     avisar(pols.avisoCamaraNoDisponible);

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:streamtunes_demo/main.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
+import 'package:streamtunes_demo/main.dart';
 import 'package:streamtunes_demo/views/screens/reproductor_screen.dart';
 import 'package:streamtunes_demo/views/widgets/mini_reproductor.dart';
 
@@ -39,7 +38,7 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    expect(find.byType(PantallaReproductor), findsOneWidget);
+    expect(find.byType(ReproductorScreen), findsOneWidget);
     expect(find.text('Reproduciendo'), findsOneWidget);
 
     // Controles dentro del reproductor grande.
@@ -51,7 +50,7 @@ void main() {
     // Cerrar el reproductor grande: vuelve el mini-player.
     await tester.tap(find.byIcon(Icons.keyboard_arrow_down));
     await tester.pumpAndSettle();
-    expect(find.byType(PantallaReproductor), findsNothing);
+    expect(find.byType(ReproductorScreen), findsNothing);
     expect(reproductor.pantallaCompletaAbierta, isFalse);
 
     // Frenar el reloj global para no terminar el test con timers pendientes.

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
-import 'package:streamtunes_demo/data/repositorio_entradas.dart';
-import 'package:streamtunes_demo/data/repositorio_entradas_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_artistas.dart';
 import 'package:streamtunes_demo/data/repositorio_catalogo.dart';
+import 'package:streamtunes_demo/data/repositorio_entradas.dart';
+import 'package:streamtunes_demo/data/repositorio_entradas_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_movimientos.dart';
 import 'package:streamtunes_demo/data/repositorio_movimientos_firestore.dart';
 import 'package:streamtunes_demo/models/album.dart';
@@ -189,7 +189,7 @@ class _TxnFake implements TransaccionFirestore {
 class _FuenteSoloContrato implements FuenteFirestore {
   @override
   Stream<List<DocumentoFirestore>> snapshotsColeccion(String coleccion) =>
-      Stream.empty();
+      const Stream.empty();
 
   @override
   Future<int> contar(String coleccion) async => 0;

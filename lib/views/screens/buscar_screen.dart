@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/views/widgets/boton_perfil.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 
@@ -15,11 +15,10 @@ class BuscarScreen extends StatefulWidget {
 }
 
 class _BuscarScreenState extends State<BuscarScreen> {
-  String _query = '';
+  String _busqueda = '';
 
   @override
   Widget build(BuildContext context) {
-    final consulta = _query.trim().toLowerCase();
     return Scaffold(
       appBar: AppBar(
         title: const Text('Buscar'),
@@ -42,27 +41,15 @@ class _BuscarScreenState extends State<BuscarScreen> {
                   borderSide: BorderSide.none,
                 ),
               ),
-              onChanged: (texto) => setState(() => _query = texto),
+              onChanged: (texto) => setState(() => _busqueda = texto),
             ),
           ),
           Expanded(
             child: ListenableBuilder(
               listenable: catalogo,
               builder: (context, _) {
-                final canciones = catalogo.canciones
-                    .where(
-                      (c) =>
-                          consulta.isEmpty ||
-                          c.titulo.toLowerCase().contains(consulta),
-                    )
-                    .toList();
-                final albumes = catalogo.albumes
-                    .where(
-                      (a) =>
-                          consulta.isEmpty ||
-                          a.titulo.toLowerCase().contains(consulta),
-                    )
-                    .toList();
+                final canciones = catalogo.buscarCanciones(_busqueda);
+                final albumes = catalogo.buscarAlbumes(_busqueda);
                 if (canciones.isEmpty && albumes.isEmpty) {
                   return const Center(
                     child: Text(

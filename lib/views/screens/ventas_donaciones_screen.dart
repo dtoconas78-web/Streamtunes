@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:streamtunes_demo/navigation/navegacion.dart';
-import 'package:streamtunes_demo/models/movimiento.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
+import 'package:streamtunes_demo/models/movimiento.dart';
+import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/comision.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
+import 'package:streamtunes_demo/viewmodels/ventas_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
@@ -16,7 +17,7 @@ class VentasDonacionesScreen extends StatefulWidget {
 }
 
 class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
-  String filtro = 'Todos';
+  FiltroMovimiento _filtro = FiltroMovimiento.todos;
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +25,8 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
       appBar: AppBar(
         title: const Text('Ventas y donaciones'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout, color: colorAcento),
+          const IconButton(
+            icon: Icon(Icons.logout, color: colorAcento),
             tooltip: 'Cerrar sesión',
             onPressed: cerrarSesion,
           ),
@@ -34,18 +35,7 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
       body: ListenableBuilder(
         listenable: ventasViewModel,
         builder: (context, _) {
-          final lista = ventasViewModel.movimientos
-              .where(
-                (m) =>
-                    filtro == 'Todos' ||
-                    m.tipo ==
-                        (filtro == 'Ventas'
-                            ? TipoMovimiento.venta
-                            : TipoMovimiento.donacion),
-              )
-              .toList()
-              .reversed
-              .toList();
+          final lista = ventasViewModel.movimientosRecientes(_filtro);
           return Column(
             children: [
               Padding(
@@ -54,20 +44,20 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
                   children: [
                     Expanded(
                       // Lo que recibe el artista (ya sin la comisión).
-                      child: _tarjetaTotal(
-                        'Entradas (neto)',
-                        ventasViewModel.netoVentas,
-                        colorAcento,
-                        Icons.confirmation_number,
+                      child: _TarjetaTotal(
+                        titulo: 'Entradas (neto)',
+                        monto: ventasViewModel.netoVentas,
+                        color: colorAcento,
+                        icono: Icons.confirmation_number,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _tarjetaTotal(
-                        'Donaciones',
-                        ventasViewModel.totalDonaciones,
-                        colorMagenta,
-                        Icons.favorite,
+                      child: _TarjetaTotal(
+                        titulo: 'Donaciones',
+                        monto: ventasViewModel.totalDonaciones,
+                        color: colorMagenta,
+                        icono: Icons.favorite,
                       ),
                     ),
                   ],
@@ -93,16 +83,18 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
                   spacing: 8,
                   runSpacing: 4,
                   children: [
-                    for (final nombre in ['Todos', 'Ventas', 'Donaciones'])
+                    for (final filtro in FiltroMovimiento.values)
                       ChoiceChip(
-                        label: Text(nombre),
-                        selected: filtro == nombre,
+                        label: Text(filtro.etiqueta),
+                        selected: _filtro == filtro,
                         showCheckmark: false,
                         labelStyle: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: filtro == nombre ? Colors.black : Colors.white,
+                          color: _filtro == filtro
+                              ? Colors.black
+                              : Colors.white,
                         ),
-                        onSelected: (_) => setState(() => filtro = nombre),
+                        onSelected: (_) => setState(() => _filtro = filtro),
                       ),
                   ],
                 ),
@@ -164,36 +156,52 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
   }
 }
 
-Widget _tarjetaTotal(String titulo, double monto, Color color, IconData icono) {
-  return Tarjeta(
-    margin: EdgeInsets.zero,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          PortadaCuadrada(
-            color: color,
-            tamano: 36,
-            icono: icono,
-            tamanoIcono: 20,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            titulo,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            formatearPrecio(monto),
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+// Tarjeta con un total (entradas o donaciones) en la parte de arriba.
+class _TarjetaTotal extends StatelessWidget {
+  const _TarjetaTotal({
+    required this.titulo,
+    required this.monto,
+    required this.color,
+    required this.icono,
+  });
+
+  final String titulo;
+  final double monto;
+  final Color color;
+  final IconData icono;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tarjeta(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PortadaCuadrada(
               color: color,
+              tamano: 36,
+              icono: icono,
+              tamanoIcono: 20,
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            Text(
+              titulo,
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              formatearPrecio(monto),
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

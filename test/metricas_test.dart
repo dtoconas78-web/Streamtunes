@@ -484,7 +484,7 @@ void main() {
     });
   });
 
-  group('PantallaB con métricas reales', () {
+  group('EstadisticasCancionScreen con métricas reales', () {
     testWidgets('muestra total, franjas y ciudades reales', (tester) async {
       final repo = RepositorioMetricasMemoria();
       await repo.sumar(
@@ -498,7 +498,7 @@ void main() {
       final vm = MetricasViewModel(repositorio: repo);
       await tester.pumpWidget(
         MaterialApp(
-          home: PantallaB(cancion: _cancion('a'), metricas: vm),
+          home: EstadisticasCancionScreen(cancion: _cancion('a'), metricas: vm),
         ),
       );
       await tester.pump();
@@ -519,7 +519,7 @@ void main() {
       final vm = MetricasViewModel(repositorio: RepositorioMetricasMemoria());
       await tester.pumpWidget(
         MaterialApp(
-          home: PantallaB(cancion: _cancion('a'), metricas: vm),
+          home: EstadisticasCancionScreen(cancion: _cancion('a'), metricas: vm),
         ),
       );
       expect(find.textContaining('Datos de ejemplo'), findsOneWidget);

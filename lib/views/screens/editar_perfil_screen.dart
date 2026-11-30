@@ -1,21 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
 
 // Pantalla Editar perfil: foto, nombre, país y "sobre mí".
-class PantallaEditarPerfil extends StatefulWidget {
-  const PantallaEditarPerfil({super.key});
+class EditarPerfilScreen extends StatefulWidget {
+  const EditarPerfilScreen({super.key});
 
   @override
-  State<PantallaEditarPerfil> createState() => _PantallaEditarPerfilState();
+  State<EditarPerfilScreen> createState() => _EditarPerfilScreenState();
 }
 
-class _PantallaEditarPerfilState extends State<PantallaEditarPerfil> {
+class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nombreCtrl = TextEditingController(
     text: perfil.nombre,
@@ -47,9 +48,7 @@ class _PantallaEditarPerfilState extends State<PantallaEditarPerfil> {
       pais: _pais,
       bio: _bioCtrl.text.trim(),
     );
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Perfil actualizado')));
+    mostrarAviso(context, 'Perfil actualizado');
     Navigator.pop(context);
   }
 

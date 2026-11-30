@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/services/firebase_inicial.dart';
 import 'package:streamtunes_demo/services/persistencia_local.dart';
 import 'package:streamtunes_demo/theme/tema.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
-import 'package:streamtunes_demo/views/screens/perfil_artista_screen.dart';
 import 'package:streamtunes_demo/views/screens/explorar_screen.dart';
 import 'package:streamtunes_demo/views/screens/login_screen.dart';
 import 'package:streamtunes_demo/views/screens/oyente_shell.dart';
+import 'package:streamtunes_demo/views/screens/perfil_artista_screen.dart';
 import 'package:streamtunes_demo/views/widgets/banner_sin_conexion.dart';
 import 'package:streamtunes_demo/views/widgets/mini_reproductor.dart';
 
@@ -101,7 +101,7 @@ class MiApp extends StatelessWidget {
             return const ExplorarScreen();
           }
           if (authViewModel.esArtista) {
-            return const PantallaA();
+            return const PerfilArtistaScreen();
           }
           // Oyente registrado: arranca en Inicio con la barra inferior.
           return const OyenteShell();

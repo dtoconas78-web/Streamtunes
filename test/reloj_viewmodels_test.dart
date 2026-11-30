@@ -79,7 +79,7 @@ void main() {
     () {
       expect(RelojFijo(fechaFija).ahora(), fechaFija);
       expect(RelojFijo(fechaFija).ahora(), fechaFija);
-      final ahora = RelojDelSistema().ahora();
+      final ahora = const RelojDelSistema().ahora();
       expect(ahora.difference(DateTime.now()).inSeconds.abs() < 2, isTrue);
     },
   );

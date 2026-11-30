@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
+import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_perfil.dart';
 import 'package:streamtunes_demo/views/widgets/hoja_donacion.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
@@ -13,9 +14,7 @@ class DonarScreen extends StatelessWidget {
   const DonarScreen({super.key});
 
   void _error(BuildContext context, String mensaje) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(mensaje)));
+    mostrarAviso(context, mensaje);
   }
 
   @override
@@ -34,10 +33,10 @@ class DonarScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               // La regla, siempre visible para que no haya confusión.
-              Tarjeta(
+              const Tarjeta(
                 bordeAcento: true,
-                margin: const EdgeInsets.only(bottom: 16),
-                child: const Padding(
+                margin: EdgeInsets.only(bottom: 16),
+                child: Padding(
                   padding: EdgeInsets.all(16),
                   child: Row(
                     children: [
@@ -70,7 +69,7 @@ class DonarScreen extends StatelessWidget {
                 for (final artista in seguidos)
                   Tarjeta(
                     child: ListTile(
-                      leading: PortadaCuadrada(
+                      leading: const PortadaCuadrada(
                         color: colorAcento,
                         icono: Icons.person,
                       ),
@@ -100,7 +99,7 @@ class DonarScreen extends StatelessWidget {
                 for (final artista in noSeguidos)
                   Tarjeta(
                     child: ListTile(
-                      leading: PortadaCuadrada(
+                      leading: const PortadaCuadrada(
                         color: colorTarjeta,
                         icono: Icons.person_outline,
                       ),

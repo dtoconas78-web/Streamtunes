@@ -226,7 +226,7 @@ void main() {
 
   group('pantallas con tareas activas (subtarea 9.2)', () {
     testWidgets(
-      'PantallaB frena el refresco en segundo plano y lo reanuda al volver',
+      'EstadisticasCancionScreen frena el refresco en segundo plano y lo reanuda al volver',
       (tester) async {
         const cancion = Cancion(
           id: 'c1',
@@ -238,7 +238,9 @@ void main() {
           horarioPico: '20 hs',
           colorPortada: 0xFFFF5500,
         );
-        await tester.pumpWidget(MaterialApp(home: PantallaB(cancion: cancion)));
+        await tester.pumpWidget(
+          const MaterialApp(home: EstadisticasCancionScreen(cancion: cancion)),
+        );
 
         expect(find.text(formatearMiles(1000)), findsOneWidget);
         await tester.pump(const Duration(seconds: 3));
@@ -259,10 +261,10 @@ void main() {
     );
 
     testWidgets(
-      'PantallaSubirMusica se registra en el ciclo de vida y se da de baja al salir',
+      'SubirMusicaScreen se registra en el ciclo de vida y se da de baja al salir',
       (tester) async {
         final antes = gestorCicloVida.cantidadSuscriptos;
-        await tester.pumpWidget(const MaterialApp(home: PantallaSubirMusica()));
+        await tester.pumpWidget(const MaterialApp(home: SubirMusicaScreen()));
         expect(gestorCicloVida.cantidadSuscriptos, antes + 2);
 
         await tester.pumpWidget(

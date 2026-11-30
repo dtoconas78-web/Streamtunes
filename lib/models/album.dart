@@ -57,7 +57,7 @@ class Album {
   factory Album.fromMap(Map<String, dynamic> map, {String? id}) {
     final idDoc = id ?? map['id'];
     if (idDoc is! String || idDoc.isEmpty) {
-      throw FormatException(
+      throw const FormatException(
         "Album.fromMap: falta el id (ni parámetro ni map['id'])",
       );
     }

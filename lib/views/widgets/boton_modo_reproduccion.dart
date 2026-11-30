@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
+import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/modo_reproduccion_ui.dart';
 
 // Botón del modo de reproducción: muestra el modo actual (en orden, aleatoria
@@ -28,12 +29,7 @@ class BotonModoReproduccion extends StatelessWidget {
           ),
           onPressed: () {
             final nuevo = reproductor.alternarModo();
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Modo de reproducción: ${nuevo.etiqueta}'),
-              ),
-            );
+            mostrarAviso(context, 'Modo de reproducción: ${nuevo.etiqueta}');
           },
           // Row propio (en vez de OutlinedButton.icon) para que la etiqueta
           // pueda achicarse con ellipsis si el botón queda en un ancho chico.

@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/hoja_donacion.dart';
 import 'package:streamtunes_demo/views/widgets/modo_reproduccion_ui.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
@@ -12,19 +13,17 @@ import 'package:streamtunes_demo/views/widgets/requiere_registro.dart';
 
 // Pantalla Reproductor: portada, controles y barra de progreso.
 // No guarda estado propio: lee_todo del controlador global.
-class PantallaReproductor extends StatelessWidget {
-  const PantallaReproductor({super.key});
+class ReproductorScreen extends StatelessWidget {
+  const ReproductorScreen({super.key});
 
   void _avisar(BuildContext context, String mensaje) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(mensaje)));
+    mostrarAviso(context, mensaje);
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: reproductor,
+      listenable: Listenable.merge([reproductor, perfil]),
       builder: (context, _) {
         final cancion = reproductor.cancion;
         if (cancion == null) return const Scaffold();
@@ -92,9 +91,9 @@ class PantallaReproductor extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Mateo Cabral',
-                              style: TextStyle(
+                            Text(
+                              perfil.nombre,
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: Colors.grey,
                               ),

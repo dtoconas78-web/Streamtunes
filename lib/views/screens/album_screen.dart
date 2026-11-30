@@ -1,27 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/album.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_modo_reproduccion.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 
 // Pantalla Detalle de álbum: portada, datos, lista de canciones y el
 // corazón para seguirlo (al seguirlo aparece en la Biblioteca).
-class PantallaAlbum extends StatelessWidget {
+class AlbumScreen extends StatelessWidget {
   final Album album;
 
-  const PantallaAlbum({super.key, required this.album});
-
-  // Ids del álbum -> posiciones actuales en el catálogo.
-  List<int> _indicesDelAlbum() => [
-    for (final id in album.cancionIds)
-      catalogo.canciones.indexWhere((c) => c.id == id),
-  ].where((i) => i >= 0).toList();
+  const AlbumScreen({super.key, required this.album});
 
   @override
   Widget build(BuildContext context) {
-    final indices = _indicesDelAlbum();
+    final indices = catalogo.indicesDe(album.cancionIds);
     return Scaffold(
       appBar: AppBar(
         title: Text(album.titulo),
@@ -40,15 +35,11 @@ class PantallaAlbum extends StatelessWidget {
                 tooltip: sigo ? 'Dejar de seguir álbum' : 'Seguir álbum',
                 onPressed: () {
                   seguimientoViewModel.alternarAlbum(album.id);
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        seguimientoViewModel.sigoAlbum(album.id)
-                            ? 'Álbum "${album.titulo}" agregado a tu Biblioteca'
-                            : 'Dejaste de seguir "${album.titulo}"',
-                      ),
-                    ),
+                  mostrarAviso(
+                    context,
+                    seguimientoViewModel.sigoAlbum(album.id)
+                        ? 'Álbum "${album.titulo}" agregado a tu Biblioteca'
+                        : 'Dejaste de seguir "${album.titulo}"',
                   );
                 },
               );
@@ -83,10 +74,10 @@ class PantallaAlbum extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
-                'Mateo Cabral',
+              Text(
+                perfil.nombre,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.grey),
+                style: const TextStyle(fontSize: 14, color: Colors.grey),
               ),
               const SizedBox(height: 2),
               Text(

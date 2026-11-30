@@ -118,7 +118,7 @@ void main() {
       fuente.conciertos = [];
       await verificarNovedades(fuente: fuente, prefs: prefs, avisar: avisar);
       fuente.conciertos = [
-        DocumentoFirestore(id: 'roto', datos: {'nombre': 42}),
+        const DocumentoFirestore(id: 'roto', datos: {'nombre': 42}),
         _concierto('c1', 'Uno'),
       ];
 

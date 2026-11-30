@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart' as inyeccion;
 import 'package:streamtunes_demo/plataforma/plataforma.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
-import 'package:streamtunes_demo/inyeccion.dart' as inyeccion;
 import 'package:streamtunes_demo/viewmodels/configuracion_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
@@ -13,8 +13,8 @@ import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 // Las dependencias son opcionales (por defecto, las globales de
 // inyeccion.dart): los tests de widget inyectan un VM con dobles y
 // capacidades activas.
-class PantallaConfiguracion extends StatelessWidget {
-  const PantallaConfiguracion({
+class ConfiguracionScreen extends StatelessWidget {
+  const ConfiguracionScreen({
     super.key,
     this.viewModel,
     this.capacidades,
@@ -81,7 +81,7 @@ class PantallaConfiguracion extends StatelessWidget {
                       'Al terminar una cola, seguir con más música',
                       style: TextStyle(color: Colors.grey, fontSize: 12),
                     ),
-                    onChanged: vm.setReproduccionAutomatica,
+                    onChanged: vm.cambiarReproduccionAutomatica,
                   ),
                   const Divider(height: 1),
                   SwitchListTile(
@@ -92,7 +92,7 @@ class PantallaConfiguracion extends StatelessWidget {
                       'Las playlists y álbumes arrancan en modo aleatorio',
                       style: TextStyle(color: Colors.grey, fontSize: 12),
                     ),
-                    onChanged: vm.setModoAleatorioPorDefecto,
+                    onChanged: vm.cambiarModoAleatorioPorDefecto,
                   ),
                 ],
               ),

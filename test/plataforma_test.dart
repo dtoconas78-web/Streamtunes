@@ -10,7 +10,7 @@ import 'package:streamtunes_demo/views/screens/configuracion_screen.dart';
 void main() {
   group('Capacidades', () {
     test('notificacionesDisponibles devuelve false (sin mecanismo)', () {
-      expect(Capacidades().notificacionesDisponibles, isFalse);
+      expect(const Capacidades().notificacionesDisponibles, isFalse);
     });
   });
 
@@ -27,12 +27,12 @@ void main() {
       expect(vm.reproduccionAutomatica, isTrue);
     });
 
-    test('setNotificaciones(true) actualiza el getter y notifica una vez', () {
+    test('cambiarReproduccionAutomatica(false) actualiza el getter y notifica una vez', () {
       final vm = ConfiguracionViewModel();
       var notificaciones = 0;
       vm.addListener(() => notificaciones++);
-      vm.setNotificaciones(true);
-      expect(vm.notificaciones, isTrue);
+      vm.cambiarReproduccionAutomatica(false);
+      expect(vm.reproduccionAutomatica, isFalse);
       expect(notificaciones, 1);
     });
   });
@@ -40,7 +40,7 @@ void main() {
   testWidgets(
     'el switch de notificaciones aparece apagado, deshabilitado y con aviso',
     (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: PantallaConfiguracion()));
+      await tester.pumpWidget(const MaterialApp(home: ConfiguracionScreen()));
       await tester.pumpAndSettle();
 
       // La pantalla tiene tres switches; el de notificaciones es el del

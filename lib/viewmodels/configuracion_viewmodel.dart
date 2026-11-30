@@ -45,14 +45,6 @@ class ConfiguracionViewModel extends ChangeNotifier {
   /// Error crudo del último cambio (la vista lo traduce a un mensaje).
   Object? get ultimoError => _ultimoError;
 
-  /// Cambio SOLO del estado local (sin permisos, tareas ni guardado). Se
-  /// conserva para compatibilidad; la pantalla usa [cambiarNotificaciones].
-  void setNotificaciones(bool v) {
-    if (_notificaciones == v) return;
-    _notificaciones = v;
-    notifyListeners();
-  }
-
   /// Activa o desactiva las notificaciones de verdad:
   /// - Activar: pide el permiso del sistema; si se concede, registra la
   ///   verificación periódica y guarda la preferencia. Si se rechaza, queda
@@ -89,13 +81,13 @@ class ConfiguracionViewModel extends ChangeNotifier {
     }
   }
 
-  void setReproduccionAutomatica(bool v) {
+  void cambiarReproduccionAutomatica(bool v) {
     if (_reproduccionAutomatica == v) return;
     _reproduccionAutomatica = v;
     notifyListeners();
   }
 
-  void setModoAleatorioPorDefecto(bool v) {
+  void cambiarModoAleatorioPorDefecto(bool v) {
     if (_modoAleatorioPorDefecto == v) return;
     _modoAleatorioPorDefecto = v;
     notifyListeners();

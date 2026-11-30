@@ -16,8 +16,8 @@ import 'package:streamtunes_demo/views/screens/registro_screen.dart';
 import 'package:streamtunes_demo/views/screens/reproductor_screen.dart';
 import 'package:streamtunes_demo/views/screens/solicitud_verificacion_screen.dart';
 import 'package:streamtunes_demo/views/screens/subir_musica_screen.dart';
-import 'package:streamtunes_demo/views/screens/verificacion_screen.dart';
 import 'package:streamtunes_demo/views/screens/ventas_donaciones_screen.dart';
+import 'package:streamtunes_demo/views/screens/verificacion_screen.dart';
 
 // Nombres de ruta de toda la app, en un solo lugar.
 class Rutas {
@@ -46,32 +46,33 @@ Route<dynamic> generarRuta(RouteSettings settings) {
     case Rutas.reproductor:
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => const PantallaReproductor(),
+        builder: (_) => const ReproductorScreen(),
       );
     case Rutas.album:
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => PantallaAlbum(album: settings.arguments as Album),
+        builder: (_) => AlbumScreen(album: settings.arguments as Album),
       );
     case Rutas.estadisticas:
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => PantallaB(cancion: settings.arguments as Cancion),
+        builder: (_) =>
+            EstadisticasCancionScreen(cancion: settings.arguments as Cancion),
       );
     case Rutas.editarPerfil:
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => const PantallaEditarPerfil(),
+        builder: (_) => const EditarPerfilScreen(),
       );
     case Rutas.verificacion:
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => const PantallaVerificacion(),
+        builder: (_) => const VerificacionScreen(),
       );
     case Rutas.solicitudVerificacion:
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => const PantallaSolicitudVerificacion(),
+        builder: (_) => const SolicitudVerificacionScreen(),
       );
     case Rutas.ventas:
       return MaterialPageRoute(
@@ -81,7 +82,7 @@ Route<dynamic> generarRuta(RouteSettings settings) {
     case Rutas.subirMusica:
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => const PantallaSubirMusica(),
+        builder: (_) => const SubirMusicaScreen(),
       );
     case Rutas.registro:
       return MaterialPageRoute(
@@ -112,17 +113,17 @@ Route<dynamic> generarRuta(RouteSettings settings) {
       return MaterialPageRoute(
         settings: settings,
         builder: (_) =>
-            PantallaPlaylist(playlist: settings.arguments as Playlist),
+            PlaylistScreen(playlist: settings.arguments as Playlist),
       );
     case Rutas.perfilOyente:
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => const PantallaPerfilOyente(),
+        builder: (_) => const PerfilOyenteScreen(),
       );
     case Rutas.configuracion:
       return MaterialPageRoute(
         settings: settings,
-        builder: (_) => const PantallaConfiguracion(),
+        builder: (_) => const ConfiguracionScreen(),
       );
     default:
       return MaterialPageRoute(

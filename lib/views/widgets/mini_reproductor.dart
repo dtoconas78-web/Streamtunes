@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 
 // Barra chica que acompaña en todas las pantallas mientras haya una canción
@@ -12,7 +12,7 @@ class MiniReproductor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: reproductor,
+      listenable: Listenable.merge([reproductor, perfil]),
       builder: (context, _) {
         final cancion = reproductor.cancion;
         // Se oculta si no hay canción o si ya está abierto el reproductor grande.
@@ -65,9 +65,9 @@ class MiniReproductor extends StatelessWidget {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const Text(
-                                'Mateo Cabral',
-                                style: TextStyle(
+                              Text(
+                                perfil.nombre,
+                                style: const TextStyle(
                                   fontSize: 12,
                                   color: Colors.grey,
                                 ),

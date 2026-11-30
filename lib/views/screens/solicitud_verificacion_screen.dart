@@ -1,24 +1,26 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
-import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/selector_foto.dart';
+import 'package:streamtunes_demo/views/widgets/texto_error_campo.dart';
 
 // Pantalla Solicitar verificación: datos, documento y cuenta de cobro.
-class PantallaSolicitudVerificacion extends StatefulWidget {
-  const PantallaSolicitudVerificacion({super.key});
+class SolicitudVerificacionScreen extends StatefulWidget {
+  const SolicitudVerificacionScreen({super.key});
 
   @override
-  State<PantallaSolicitudVerificacion> createState() =>
-      _PantallaSolicitudVerificacionState();
+  State<SolicitudVerificacionScreen> createState() =>
+      _SolicitudVerificacionScreenState();
 }
 
-class _PantallaSolicitudVerificacionState
-    extends State<PantallaSolicitudVerificacion> {
+class _SolicitudVerificacionScreenState
+    extends State<SolicitudVerificacionScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nombreCtrl = TextEditingController();
   final _numeroDocCtrl = TextEditingController();
@@ -53,26 +55,12 @@ class _PantallaSolicitudVerificacionState
     perfil.enviarSolicitud();
     // Con backend la foto se subiría acá; en la app no se conserva.
     unawaited(_documento.descartar());
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Solicitud enviada')));
+    mostrarAviso(context, 'Solicitud enviada');
     // Vuelve a la pantalla de Verificación, que ahora muestra "en revisión".
     Navigator.pop(context);
   }
 
   // Texto de error en rojo para los campos personalizados (documento y términos).
-  Widget _error(String texto) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 12, top: 6),
-      child: Text(
-        texto,
-        style: TextStyle(
-          fontSize: 12,
-          color: Theme.of(context).colorScheme.error,
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -197,7 +185,7 @@ class _PantallaSolicitudVerificacionState
                                     },
                             ),
                           ),
-                          if (campo.hasError) _error(campo.errorText!),
+                          if (campo.hasError) TextoErrorCampo(campo.errorText!),
                         ],
                       );
                     },
@@ -261,7 +249,7 @@ class _PantallaSolicitudVerificacionState
                           style: TextStyle(fontSize: 13),
                         ),
                       ),
-                      if (campo.hasError) _error(campo.errorText!),
+                      if (campo.hasError) TextoErrorCampo(campo.errorText!),
                     ],
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:streamtunes_demo/data/repositorio_metricas.dart';
+import 'package:streamtunes_demo/data/services/datos_ejemplo.dart' as datos;
 import 'package:streamtunes_demo/models/metricas_cancion.dart';
 import 'package:streamtunes_demo/utils/procesador_isolate.dart';
 
@@ -12,12 +13,16 @@ import 'package:streamtunes_demo/utils/procesador_isolate.dart';
 /// cada cambio; con muchas canciones el cálculo va a un isolate aparte (ver
 /// utils/procesador_isolate.dart) para no trabar la UI.
 class MetricasViewModel extends ChangeNotifier {
-  MetricasViewModel({required this._repositorio}) {
+  MetricasViewModel({
+    required this._repositorio,
+    this._deEjemplo = datos.metricasDeEjemplo,
+  }) {
     _repositorio.addListener(_alCambiar);
     _alCambiar();
   }
 
   final RepositorioMetricas _repositorio;
+  final MetricasDeEjemplo _deEjemplo;
   ResumenMetricas _resumenArtista = resumirMetricas(const []);
   int _version = 0;
   bool _calculando = false;
@@ -29,6 +34,9 @@ class MetricasViewModel extends ChangeNotifier {
   ResumenMetricas get resumenArtista => _resumenArtista;
 
   bool get calculando => _calculando;
+
+  /// Valores que se muestran en modo demo, mientras no haya datos reales.
+  MetricasDeEjemplo get deEjemplo => _deEjemplo;
 
   /// Resumen de una canción (null = todavía no tiene reproducciones).
   ResumenMetricas? resumenDe(String cancionId) {

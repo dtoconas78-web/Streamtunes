@@ -8,31 +8,42 @@ import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/viewmodels/metricas_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/barra_proporcion.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
-// Pantalla B: estadísticas de la canción seleccionada.
+// Estadísticas de la canción seleccionada.
 //
 // Con métricas reales (Firestore, o reproducciones contadas en este celular)
 // muestra reproducciones, franjas horarias y ciudades. En modo demo (sin
 // Firebase y sin reproducciones contadas) muestra los valores de ejemplo de
 // la canción, avisando que son de ejemplo, con un contador "en vivo"
 // simulado que se frena en segundo plano (subtarea 9.2).
-class PantallaB extends StatefulWidget {
+class EstadisticasCancionScreen extends StatefulWidget {
   final Cancion cancion;
 
   /// Por defecto, el global de inyeccion.dart (los tests pueden inyectar uno).
   final MetricasViewModel? metricas;
 
-  const PantallaB({super.key, required this.cancion, this.metricas});
+  const EstadisticasCancionScreen({
+    super.key,
+    required this.cancion,
+    this.metricas,
+  });
 
   @override
-  State<PantallaB> createState() => _PantallaBState();
+  State<EstadisticasCancionScreen> createState() =>
+      _EstadisticasCancionScreenState();
 }
 
-class _PantallaBState extends State<PantallaB> {
-  late int reproduccionesLive;
+// Contador "en vivo" del modo demo: cada [_intervaloContadorDemo] suma
+// [_reproduccionesPorTick] reproducciones simuladas.
+const _intervaloContadorDemo = Duration(seconds: 3);
+const _reproduccionesPorTick = 7;
+
+class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
+  late int _reproduccionesEnVivo;
   Timer? _timer;
   VoidCallback? _cancelarCicloVida;
 
@@ -45,7 +56,7 @@ class _PantallaBState extends State<PantallaB> {
   @override
   void initState() {
     super.initState();
-    reproduccionesLive = widget.cancion.reproducciones;
+    _reproduccionesEnVivo = widget.cancion.reproducciones;
     _iniciarTimer();
     // El refresco de estadísticas se frena al ir a segundo plano y se
     // reanuda al volver (subtarea 9.2, ver gestor_ciclo_vida.dart).
@@ -56,11 +67,11 @@ class _PantallaBState extends State<PantallaB> {
   }
 
   void _iniciarTimer() {
-    _timer ??= Timer.periodic(const Duration(seconds: 3), (timer) {
+    _timer ??= Timer.periodic(_intervaloContadorDemo, (timer) {
       // Solo en modo demo: con datos reales los cambios llegan solos.
       if (!_esDemo) return;
       setState(() {
-        reproduccionesLive += 7; // simulado (datos de ejemplo)
+        _reproduccionesEnVivo += _reproduccionesPorTick;
       });
     });
   }
@@ -91,201 +102,251 @@ class _PantallaBState extends State<PantallaB> {
             icon: const Icon(Icons.share, color: colorAcento),
             tooltip: 'Compartir',
             onPressed: () {
-              ScaffoldMessenger.of(context).hideCurrentSnackBar();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Compartiendo "${cancion.titulo}"...')),
-              );
+              mostrarAviso(context, 'Compartiendo "${cancion.titulo}"...');
             },
           ),
         ],
       ),
       body: ListenableBuilder(
         listenable: _metricas,
-        builder: (context, _) => _cuerpo(cancion, demo: _esDemo),
+        builder: (context, _) => SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _EncabezadoCancion(cancion: cancion, artista: perfil.nombre),
+              const SizedBox(height: 24),
+              if (_esDemo)
+                _MetricasDeEjemplo(
+                  cancion: cancion,
+                  reproducciones: _reproduccionesEnVivo,
+                  ejemplo: _metricas.deEjemplo,
+                )
+              else
+                _MetricasReales(resumen: _metricas.resumenDe(cancion.id)),
+            ],
+          ),
+        ),
       ),
     );
   }
+}
 
-  Widget _cuerpo(Cancion cancion, {required bool demo}) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Tarjeta con la canción.
-          Tarjeta(
-            bordeAcento: true,
-            margin: EdgeInsets.zero,
-            radio: 16,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  PortadaCuadrada(
-                    color: colorDe(cancion.colorPortada),
-                    itemId: cancion.id,
-                  ),
-                  const SizedBox(width: 16),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        cancion.titulo,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Mateo Cabral',
-                        style: TextStyle(fontSize: 13, color: Colors.grey),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+// Tarjeta con la portada, el título y el artista de la canción.
+class _EncabezadoCancion extends StatelessWidget {
+  const _EncabezadoCancion({required this.cancion, required this.artista});
+
+  final Cancion cancion;
+  final String artista;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tarjeta(
+      bordeAcento: true,
+      margin: EdgeInsets.zero,
+      radio: 16,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            PortadaCuadrada(
+              color: colorDe(cancion.colorPortada),
+              itemId: cancion.id,
             ),
-          ),
-          const SizedBox(height: 24),
-          if (!demo)
-            ..._metricasReales(_metricas.resumenDe(cancion.id))
-          else ...[
-            const _AvisoEjemplo(),
-            const Text(
-              'Reproducciones',
-              style: TextStyle(fontSize: 14, color: Colors.grey),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              formatearMiles(reproduccionesLive),
-              style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: colorAcento,
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Barra de progreso simulando crecimiento vs. semana pasada.
-            Row(
+            const SizedBox(width: 16),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: LinearProgressIndicator(
-                      value: 0.68,
-                      backgroundColor: colorTarjeta,
-                      color: colorAcento,
-                      minHeight: 8,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
                 Text(
-                  cancion.tendencia,
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  cancion.titulo,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  artista,
+                  style: const TextStyle(fontSize: 13, color: Colors.grey),
                 ),
               ],
-            ),
-            const SizedBox(height: 24),
-            // Grid 2x2 de métricas adicionales.
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.6,
-              children: [
-                const _TarjetaMetrica(
-                  icono: Icons.headphones,
-                  valor: '9.120',
-                  etiqueta: 'Oyentes únicos',
-                ),
-                const _TarjetaMetrica(
-                  icono: Icons.favorite,
-                  valor: '3.402',
-                  etiqueta: 'Guardados',
-                ),
-                const _TarjetaMetrica(
-                  icono: Icons.share,
-                  valor: '812',
-                  etiqueta: 'Compartidos',
-                ),
-                const _TarjetaMetrica(
-                  icono: Icons.repeat,
-                  valor: '5.6',
-                  etiqueta: 'Repeticiones prom.',
-                ),
-                _TarjetaMetrica(
-                  icono: Icons.access_time,
-                  valor: cancion.horarioPico,
-                  etiqueta: 'Horario pico',
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            _FilaEstadistica(
-              icono: Icons.place,
-              texto: 'Lugar más frecuente: ${cancion.lugar}',
             ),
           ],
-        ],
+        ),
       ),
     );
   }
+}
 
-  // Métricas reales: reproducciones, franjas horarias y ciudades.
-  List<Widget> _metricasReales(ResumenMetricas? resumen) {
-    if (resumen == null) {
-      return const [
-        _FilaEstadistica(
-          icono: Icons.hourglass_empty,
-          texto:
-              'Todavía no hay reproducciones de esta canción. Se cuentan cuando '
-              'alguien la escucha al menos $segundosParaContar segundos.',
+// "Reproducciones" con la cifra grande debajo.
+class _TotalReproducciones extends StatelessWidget {
+  const _TotalReproducciones(this.total);
+
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Reproducciones',
+          style: TextStyle(fontSize: 14, color: Colors.grey),
         ),
-      ];
+        const SizedBox(height: 4),
+        Text(
+          formatearMiles(total),
+          style: const TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: colorAcento,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// Modo demo: valores de ejemplo, avisando que lo son.
+class _MetricasDeEjemplo extends StatelessWidget {
+  const _MetricasDeEjemplo({
+    required this.cancion,
+    required this.reproducciones,
+    required this.ejemplo,
+  });
+
+  final Cancion cancion;
+  final int reproducciones;
+  final MetricasDeEjemplo ejemplo;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _AvisoEjemplo(),
+        _TotalReproducciones(reproducciones),
+        const SizedBox(height: 8),
+        // Barra de progreso simulando crecimiento vs. semana pasada.
+        Row(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                  value: ejemplo.avanceSemanal,
+                  backgroundColor: colorTarjeta,
+                  color: colorAcento,
+                  minHeight: 8,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              cancion.tendencia,
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        // Grid 2x2 de métricas adicionales.
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 1.6,
+          children: [
+            _TarjetaMetrica(
+              icono: Icons.headphones,
+              valor: formatearMiles(ejemplo.oyentesUnicos),
+              etiqueta: 'Oyentes únicos',
+            ),
+            _TarjetaMetrica(
+              icono: Icons.favorite,
+              valor: formatearMiles(ejemplo.guardados),
+              etiqueta: 'Guardados',
+            ),
+            _TarjetaMetrica(
+              icono: Icons.share,
+              valor: formatearMiles(ejemplo.compartidos),
+              etiqueta: 'Compartidos',
+            ),
+            _TarjetaMetrica(
+              icono: Icons.repeat,
+              valor: ejemplo.repeticionesPromedio.toStringAsFixed(1),
+              etiqueta: 'Repeticiones prom.',
+            ),
+            _TarjetaMetrica(
+              icono: Icons.access_time,
+              valor: cancion.horarioPico,
+              etiqueta: 'Horario pico',
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        _FilaEstadistica(
+          icono: Icons.place,
+          texto: 'Lugar más frecuente: ${cancion.lugar}',
+        ),
+      ],
+    );
+  }
+}
+
+// Cuántas ciudades se listan antes de resumir el resto en "y N más".
+const _ciudadesVisibles = 5;
+
+// Métricas reales: reproducciones, franjas horarias y ciudades.
+class _MetricasReales extends StatelessWidget {
+  const _MetricasReales({required this.resumen});
+
+  /// null = la canción todavía no tiene reproducciones.
+  final ResumenMetricas? resumen;
+
+  @override
+  Widget build(BuildContext context) {
+    final resumen = this.resumen;
+    if (resumen == null) {
+      return const _FilaEstadistica(
+        icono: Icons.hourglass_empty,
+        texto:
+            'Todavía no hay reproducciones de esta canción. Se cuentan cuando '
+            'alguien la escucha al menos $segundosParaContar segundos.',
+      );
     }
     final pico = resumen.franjaPico;
-    return [
-      const Text(
-        'Reproducciones',
-        style: TextStyle(fontSize: 14, color: Colors.grey),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        formatearMiles(resumen.total),
-        style: const TextStyle(
-          fontSize: 32,
-          fontWeight: FontWeight.bold,
-          color: colorAcento,
-        ),
-      ),
-      const SizedBox(height: 24),
-      const _TituloSeccion('¿A qué hora la escuchan?'),
-      for (final f in FranjaHoraria.values)
-        BarraProporcion(
-          etiqueta: f.etiqueta,
-          cantidad: resumen.franjas[f] ?? 0,
-          proporcion: resumen.proporcion(f),
-          destacada: f == pico,
-        ),
-      const SizedBox(height: 24),
-      const _TituloSeccion('¿Dónde la escuchan?'),
-      for (final c in resumen.ciudades.take(5))
-        BarraProporcion(
-          etiqueta: c.ciudad,
-          cantidad: c.cantidad,
-          proporcion: c.cantidad / resumen.total,
-          destacada: c == resumen.ciudades.first,
-        ),
-      if (resumen.ciudades.length > 5)
-        Text(
-          'y ${resumen.ciudades.length - 5} ciudades más',
-          style: const TextStyle(color: Colors.grey, fontSize: 12),
-        ),
-    ];
+    final ocultas = resumen.ciudades.length - _ciudadesVisibles;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _TotalReproducciones(resumen.total),
+        const SizedBox(height: 24),
+        const _TituloSeccion('¿A qué hora la escuchan?'),
+        for (final f in FranjaHoraria.values)
+          BarraProporcion(
+            etiqueta: f.etiqueta,
+            cantidad: resumen.franjas[f] ?? 0,
+            proporcion: resumen.proporcion(f),
+            destacada: f == pico,
+          ),
+        const SizedBox(height: 24),
+        const _TituloSeccion('¿Dónde la escuchan?'),
+        for (final c in resumen.ciudades.take(_ciudadesVisibles))
+          BarraProporcion(
+            etiqueta: c.ciudad,
+            cantidad: c.cantidad,
+            proporcion: c.cantidad / resumen.total,
+            destacada: c == resumen.ciudades.first,
+          ),
+        if (ocultas > 0)
+          Text(
+            'y $ocultas ciudades más',
+            style: const TextStyle(color: Colors.grey, fontSize: 12),
+          ),
+      ],
+    );
   }
 }
 
