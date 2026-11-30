@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/concierto.dart';
+import 'package:streamtunes_demo/plataforma/plataforma.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
@@ -9,13 +10,19 @@ import 'package:streamtunes_demo/views/widgets/portada.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
 class ComprarEntradaScreen extends StatefulWidget {
-  const ComprarEntradaScreen({super.key});
+  const ComprarEntradaScreen({super.key, this.politicas});
+
+  /// Textos de la app (comisión). Si no se pasa, se usa el de la app; los
+  /// tests pasan otro.
+  final Politicas? politicas;
 
   @override
   State<ComprarEntradaScreen> createState() => _ComprarEntradaScreenState();
 }
 
 class _ComprarEntradaScreenState extends State<ComprarEntradaScreen> {
+  Politicas get _politicas => widget.politicas ?? politicas;
+
   // true mientras hay una compra en curso: evita compras simultáneas por
   // doble pulsación (cada compra es una transacción atómica idempotente).
   bool _comprando = false;
@@ -149,7 +156,7 @@ class _ComprarEntradaScreenState extends State<ComprarEntradaScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    politicas.textoComisionFan,
+                    _politicas.textoComisionFan,
                     style: const TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                   const SizedBox(height: 24),

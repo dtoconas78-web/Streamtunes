@@ -3,6 +3,7 @@
 // distintas: QUÉ está implementado (Capacidades) y QUÉ se le explica al
 // usuario (Politicas).
 
+import 'package:flutter/foundation.dart';
 import 'package:streamtunes_demo/utils/comision.dart';
 
 /// Disponibilidad objetiva de funcionalidades IMPLEMENTADAS en la aplicación.
@@ -22,7 +23,30 @@ class Capacidades {
     this.notificacionesProgramadas = false,
     this.tareasSegundoPlano = false,
     this.camara = false,
+    this.audioEnSegundoPlano = false,
   });
+
+  // --- Reglas por plataforma ---
+  // Se consultan al arrancar (lib/inyeccion.dart) para decidir qué plugin se
+  // inicializa. Usan defaultTargetPlatform y kIsWeb, que existen en todas
+  // las plataformas (Platform.isX de dart:io rompe la web). En los tests se
+  // simula la plataforma con debugDefaultTargetPlatformOverride.
+
+  /// La plataforma tiene cámara y galería del sistema (image_picker).
+  ///
+  /// Simplificación: se decide por plataforma. Una tablet sin cámara cae en
+  /// el aviso de foto fallida; la respuesta exacta sería preguntarle al
+  /// plugin (asíncrona).
+  static bool get plataformaConCamara => _esCelular;
+
+  /// La plataforma permite que la música siga sonando con la app en segundo
+  /// plano, con notificación y controles (audio_service).
+  static bool get plataformaConAudioEnSegundoPlano => _esCelular;
+
+  static bool get _esCelular =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   /// Hay mecanismo de notificaciones locales (plugin inicializado): habilita
   /// el switch de Configuración.
@@ -37,11 +61,17 @@ class Capacidades {
 
   /// Se pueden sacar o elegir fotos (cámara/galería: Android e iOS).
   final bool camara;
+
+  /// La música sigue sonando en segundo plano (servicio de audio
+  /// inicializado). Sin esto, el reproductor se pausa al salir de la app.
+  final bool audioEnSegundoPlano;
 }
 
 /// Mensajes explicativos destinados al usuario (políticas de la app): textos
 /// que dicen por qué algo no está disponible o qué significa una opción.
 class Politicas {
+  const Politicas();
+
   /// Aviso mostrado en la configuración cuando las notificaciones todavía no
   /// tienen un mecanismo implementado detrás.
   String get avisoNotificacionesNoDisponibles =>

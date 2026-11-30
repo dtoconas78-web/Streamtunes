@@ -1,35 +1,11 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
-import 'package:streamtunes_demo/services/fuente_conectividad.dart';
 import 'package:streamtunes_demo/services/servicio_conectividad.dart';
 import 'package:streamtunes_demo/views/widgets/banner_sin_conexion.dart';
 
-/// Fuente falsa para tests: no toca el plugin real ni hardware. El controlador
-/// es sincrónico para que los eventos lleguen en el mismo instante del emit.
-class FuenteConectividadFalsa implements FuenteConectividad {
-  FuenteConectividadFalsa({this.estado = true});
-
-  final StreamController<bool> _controlador = StreamController<bool>.broadcast(
-    sync: true,
-  );
-  bool estado;
-
-  @override
-  Stream<bool> get cambios => _controlador.stream;
-
-  @override
-  Future<bool> get estadoActual async => estado;
-
-  void emitir(bool online) {
-    estado = online;
-    _controlador.add(online);
-  }
-
-  Future<void> cerrar() => _controlador.close();
-}
+import 'dobles_conectividad.dart';
 
 void main() {
   test('el stream emite solo cambios, sin duplicados', () async {

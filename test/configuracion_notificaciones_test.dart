@@ -180,7 +180,7 @@ void main() {
         isFalse,
       );
       expect(
-        find.text(Politicas().avisoPermisoNotificacionesDenegado),
+        find.text(const Politicas().avisoPermisoNotificacionesDenegado),
         findsOneWidget,
       );
     });
