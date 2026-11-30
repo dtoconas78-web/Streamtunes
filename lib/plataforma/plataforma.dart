@@ -107,4 +107,23 @@ class Politicas {
   /// conexión a internet.
   String get avisoSinConexion =>
       'Sin conexión: algunas funciones necesitan internet';
+
+  /// Cuando los datos de una pantalla no se pudieron cargar y no hay nada
+  /// para mostrar.
+  String get avisoErrorCarga => 'No se pudieron cargar los datos';
+
+  /// Cuando falló la actualización pero se siguen viendo los últimos datos.
+  String get avisoErrorActualizacion =>
+      'No se pudo actualizar: estás viendo los últimos datos';
+
+  /// Cuando falló algo que se estaba guardando ([operacion], p. ej.
+  /// "publicar la canción").
+  String avisoErrorGuardado(String operacion) =>
+      'No se pudo $operacion. Probá de nuevo.';
+
+  /// Cuando la compra tardó demasiado en confirmarse: puede haberse hecho
+  /// igual, así que no se dice que falló.
+  String get avisoCompraSinConfirmar =>
+      'No pudimos confirmar la compra. Revisá "Mis entradas" en unos minutos '
+      'antes de volver a comprar.';
 }

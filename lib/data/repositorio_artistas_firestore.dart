@@ -1,6 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_artistas.dart';
 import 'package:streamtunes_demo/models/artista.dart';
@@ -9,26 +8,32 @@ import 'package:streamtunes_demo/models/artista.dart';
 /// real. Contrato de solo lectura: los cambios entran por el stream.
 ///
 /// Igual que en el catálogo: la caché arranca vacía y se llena con el primer
-/// snapshot; ante error del stream se conserva la última caché válida y se
-/// registra en [ultimoError]; la lectura pública (modo invitado) funciona sin
-/// cuenta.
-class RepositorioArtistasFirestore extends RepositorioArtistas {
+/// snapshot ([estadoCarga]: cargando, listo o error, ver CargaRemota); ante
+/// error del stream se conserva la última caché válida y se puede
+/// [reintentar]; la lectura pública (modo invitado) funciona sin cuenta.
+class RepositorioArtistasFirestore extends RepositorioArtistas
+    with CargaRemota {
   RepositorioArtistasFirestore({required this._fuente}) {
-    _suscripcion = _fuente
-        .snapshotsColeccion('artistas')
-        .map(
-          (docs) => [for (final d in docs) Artista.fromMap(d.datos, id: d.id)],
-        )
-        .listen(_alCambiar, onError: _alError);
+    suscribir();
   }
 
   final FuenteFirestore _fuente;
 
   List<Artista> _artistas = [];
-  StreamSubscription<List<Artista>>? _suscripcion;
 
-  /// Último error del stream (la última caché válida se conserva).
-  Object? ultimoError;
+  @override
+  void suscribir() {
+    escuchar(
+      _fuente
+          .snapshotsColeccion('artistas')
+          .map(
+            (docs) => [
+              for (final d in docs) Artista.fromMap(d.datos, id: d.id),
+            ],
+          ),
+      _alCambiar,
+    );
+  }
 
   @override
   List<Artista> get todos => List.unmodifiable(_artistas);
@@ -47,26 +52,5 @@ class RepositorioArtistasFirestore extends RepositorioArtistas {
     if (listEquals(_artistas, lista)) return;
     _artistas = lista;
     notifyListeners();
-  }
-
-  void _alError(Object e) {
-    ultimoError = e;
-    debugPrint(
-      'RepositorioArtistasFirestore: error de stream '
-      '(se conserva la última caché válida): $e',
-    );
-  }
-
-  @override
-  void dispose() {
-    unawaited(cerrar());
-    super.dispose();
-  }
-
-  /// Cancela la suscripción al snapshot (esperar con `await cerrar()`).
-  Future<void> cerrar() async {
-    final c = _suscripcion?.cancel();
-    _suscripcion = null;
-    await c;
   }
 }

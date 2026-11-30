@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
 import 'package:streamtunes_demo/models/metricas_cancion.dart';
 
@@ -23,6 +24,13 @@ abstract class RepositorioMetricas extends ChangeNotifier {
 
   /// Suma [incremento] a las métricas de [cancionId].
   Future<void> sumar(String cancionId, MetricasCancion incremento);
+
+  /// Estado de la carga de los datos. En memoria están siempre listos; los
+  /// de Firestore lo sobreescriben (ver CargaRemota).
+  EstadoCarga get estadoCarga => EstadoCarga.listo;
+
+  /// Vuelve a pedir los datos (en memoria no hace falta).
+  Future<void> reintentar() async {}
 }
 
 /// En memoria (demo / tests).
@@ -45,21 +53,20 @@ class RepositorioMetricasMemoria extends RepositorioMetricas {
 
 /// En Cloud Firestore: lee la colección `metricas` en tiempo real y suma
 /// con incrementos atómicos (si la fuente es [IncrementadorFirestore]).
-class RepositorioMetricasFirestore extends RepositorioMetricas {
+class RepositorioMetricasFirestore extends RepositorioMetricas
+    with CargaRemota {
   RepositorioMetricasFirestore({required this._fuente}) {
-    _suscripcion = _fuente
-        .snapshotsColeccion(coleccionMetricas)
-        .listen(_alCambiar, onError: _alError);
+    suscribir();
   }
 
   static const String coleccionMetricas = 'metricas';
 
   final FuenteFirestore _fuente;
-  StreamSubscription<List<DocumentoFirestore>>? _suscripcion;
   Map<String, MetricasCancion> _metricas = {};
 
-  /// Último error del stream (se conservan los últimos datos válidos).
-  Object? ultimoError;
+  @override
+  void suscribir() =>
+      escuchar(_fuente.snapshotsColeccion(coleccionMetricas), _alCambiar);
 
   @override
   Map<String, MetricasCancion> get porCancion => Map.unmodifiable(_metricas);
@@ -76,11 +83,6 @@ class RepositorioMetricasFirestore extends RepositorioMetricas {
     notifyListeners();
   }
 
-  void _alError(Object e) {
-    ultimoError = e;
-    debugPrint('RepositorioMetricasFirestore: error de stream: $e');
-  }
-
   @override
   Future<void> sumar(String cancionId, MetricasCancion incremento) {
     final fuente = _fuente;
@@ -92,16 +94,5 @@ class RepositorioMetricasFirestore extends RepositorioMetricas {
       cancionId,
       incremento.toMap(),
     );
-  }
-
-  Future<void> cerrar() async {
-    await _suscripcion?.cancel();
-    _suscripcion = null;
-  }
-
-  @override
-  void dispose() {
-    unawaited(cerrar());
-    super.dispose();
   }
 }

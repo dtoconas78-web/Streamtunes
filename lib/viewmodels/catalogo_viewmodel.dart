@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/repositorio_catalogo.dart';
 import 'package:streamtunes_demo/models/album.dart';
 import 'package:streamtunes_demo/models/cancion.dart';
@@ -15,6 +16,13 @@ class CatalogoViewModel extends ChangeNotifier {
   }
 
   final RepositorioCatalogo _repositorio;
+
+  /// Estado de la carga de los datos: la vista muestra cargando, los
+  /// datos, o el error con "Reintentar".
+  EstadoCarga get estadoCarga => _repositorio.estadoCarga;
+
+  /// Vuelve a pedir los datos (botón "Reintentar").
+  Future<void> reintentar() => _repositorio.reintentar();
   int _contadorAlbumes = 0;
 
   // Id de álbum único también entre arranques: con Firestore, un id repetido

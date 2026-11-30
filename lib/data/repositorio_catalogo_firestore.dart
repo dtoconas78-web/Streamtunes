@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/fuente_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_catalogo.dart';
 import 'package:streamtunes_demo/models/album.dart';
@@ -10,35 +11,48 @@ import 'package:streamtunes_demo/models/cancion.dart';
 /// snapshots en tiempo real.
 ///
 /// Comportamiento asíncrono de la caché: los getters son SINCROS por contrato
-/// y la caché local arranca VACÍA; se llena con el primer snapshot (la semilla
-/// y luego los cambios remotos llegan solos, sin estados de carga en la UI).
-/// Ante un error del stream se conserva la última caché válida y se registra
-/// en [ultimoError] (con debugPrint): nunca hay excepciones asíncronas sin
-/// manejar y el modo invitado (lectura pública) no se ve afectado.
-class RepositorioCatalogoFirestore extends RepositorioCatalogo {
-  RepositorioCatalogoFirestore({required this._fuente}) {
-    _susCanciones = _fuente
-        .snapshotsColeccion('canciones')
-        .map(
-          (docs) => [for (final d in docs) Cancion.fromMap(d.datos, id: d.id)],
-        )
-        .listen(_alCambiarCanciones, onError: _alError);
-    _susAlbumes = _fuente
-        .snapshotsColeccion('albumes')
-        .map((docs) => [for (final d in docs) Album.fromMap(d.datos, id: d.id)])
-        .listen(_alCambiarAlbumes, onError: _alError);
+/// y la caché local arranca VACÍA; se llena con el primer snapshot. Mientras
+/// tanto [estadoCarga] vale `cargando`, y si el stream falla pasa a `error`
+/// (se conserva la última caché válida y se puede [reintentar]); ver
+/// CargaRemota. Si una escritura falla se avisa con [alFallarEscritura].
+class RepositorioCatalogoFirestore extends RepositorioCatalogo
+    with CargaRemota {
+  RepositorioCatalogoFirestore({
+    required this._fuente,
+    this.alFallarEscritura,
+  }) {
+    suscribir();
   }
 
   final FuenteFirestore _fuente;
 
+  /// Avisa cuando falla una escritura (la vista muestra el aviso).
+  final AlFallarEscritura? alFallarEscritura;
+
   List<Cancion> _canciones = [];
   List<Album> _albumes = [];
-  StreamSubscription<List<Cancion>>? _susCanciones;
-  StreamSubscription<List<Album>>? _susAlbumes;
 
-  /// Último error de stream o de escritura (la última caché válida se
-  /// conserva igual).
-  Object? ultimoError;
+  @override
+  void suscribir() {
+    escuchar(
+      _fuente
+          .snapshotsColeccion('canciones')
+          .map(
+            (docs) => [
+              for (final d in docs) Cancion.fromMap(d.datos, id: d.id),
+            ],
+          ),
+      _alCambiarCanciones,
+    );
+    escuchar(
+      _fuente
+          .snapshotsColeccion('albumes')
+          .map(
+            (docs) => [for (final d in docs) Album.fromMap(d.datos, id: d.id)],
+          ),
+      _alCambiarAlbumes,
+    );
+  }
 
   @override
   List<Cancion> get canciones => List.unmodifiable(_canciones);
@@ -61,63 +75,52 @@ class RepositorioCatalogoFirestore extends RepositorioCatalogo {
     notifyListeners();
   }
 
-  void _alError(Object e) {
-    ultimoError = e;
-    debugPrint(
-      'RepositorioCatalogoFirestore: error de stream '
-      '(se conserva la última caché válida): $e',
-    );
-  }
-
   // ---- Escrituras ----
   // Son async por contrato sync: se disparan con unawaited + try/catch, y el
   // cambio se confirma cuando llega el snapshot (que actualiza la caché y
-  // notifica). Los ids son los del modelo (determinísticos).
+  // notifica). Los ids son los del modelo (determinísticos). Sin red,
+  // Firestore las guarda y las sube cuando vuelve: el Future no termina
+  // hasta entonces, por eso no se espera.
   @override
   void agregarCanciones(List<Cancion> nuevas) {
     if (nuevas.isEmpty) return;
     unawaited(
-      _setDocs('canciones', [for (final c in nuevas) (c.id, c.toMap())]),
+      _setDocs(
+        'canciones',
+        [for (final c in nuevas) (c.id, c.toMap())],
+        operacion: nuevas.length == 1
+            ? 'publicar la canción'
+            : 'publicar las canciones',
+      ),
     );
   }
 
   @override
   void agregarAlbum(Album album) {
-    unawaited(_setDocs('albumes', [(album.id, album.toMap())]));
+    unawaited(
+      _setDocs('albumes', [
+        (album.id, album.toMap()),
+      ], operacion: 'publicar el álbum'),
+    );
   }
 
+  // Los documentos son independientes: se escriben en paralelo.
   Future<void> _setDocs(
     String coleccion,
-    List<(String, Map<String, dynamic>)> docs,
-  ) async {
+    List<(String, Map<String, dynamic>)> docs, {
+    required String operacion,
+  }) async {
     try {
-      for (final (id, datos) in docs) {
-        await _fuente.setDocumento(coleccion, id, datos);
-      }
+      await Future.wait([
+        for (final (id, datos) in docs)
+          _fuente.setDocumento(coleccion, id, datos),
+      ]);
     } catch (e) {
       ultimoError = e;
       debugPrint(
         'RepositorioCatalogoFirestore: falló la escritura en "$coleccion": $e',
       );
+      alFallarEscritura?.call(operacion);
     }
-  }
-
-  // ---- Liberación de recursos ----
-
-  @override
-  void dispose() {
-    unawaited(cerrar()); // cancel() es asíncrono; cerrar() hay que esperarla
-    super.dispose();
-  }
-
-  /// Cancela todas las suscripciones a snapshots. Hay que esperarla
-  /// (`await cerrar()`) para liberar de verdad; los tests lo verifican así.
-  Future<void> cerrar() async {
-    final a = _susCanciones?.cancel();
-    final b = _susAlbumes?.cancel();
-    _susCanciones = null;
-    _susAlbumes = null;
-    await a;
-    await b;
   }
 }

@@ -9,6 +9,7 @@ import 'package:streamtunes_demo/views/screens/explorar_screen.dart';
 import 'package:streamtunes_demo/views/screens/login_screen.dart';
 import 'package:streamtunes_demo/views/screens/oyente_shell.dart';
 import 'package:streamtunes_demo/views/screens/perfil_artista_screen.dart';
+import 'package:streamtunes_demo/views/widgets/avisos_de_guardado.dart';
 import 'package:streamtunes_demo/views/widgets/banner_sin_conexion.dart';
 import 'package:streamtunes_demo/views/widgets/mini_reproductor.dart';
 
@@ -76,19 +77,24 @@ class MiApp extends StatelessWidget {
                 miniVisible &&
                 (!authViewModel.esOyente ||
                     estadoNavegacion.hayRutaSuperpuesta);
-            return Column(
-              children: [
-                // Franja no invasiva cuando el dispositivo se queda sin red.
-                BannerSinConexion(servicio: servicioConectividad),
-                Expanded(
-                  child: MediaQuery.removePadding(
-                    context: context,
-                    removeBottom: miniAqui,
-                    child: child!,
+            // Avisa si falla algo que se estaba guardando (publicar,
+            // donar...); no dibuja nada propio.
+            return AvisosDeGuardado(
+              errores: erroresDeGuardado.errores,
+              child: Column(
+                children: [
+                  // Franja no invasiva cuando el dispositivo se queda sin red.
+                  BannerSinConexion(servicio: servicioConectividad),
+                  Expanded(
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeBottom: miniAqui,
+                      child: child!,
+                    ),
                   ),
-                ),
-                if (miniAqui) const MiniReproductor(),
-              ],
+                  if (miniAqui) const MiniReproductor(),
+                ],
+              ),
             );
           },
         );
