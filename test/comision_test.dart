@@ -127,7 +127,7 @@ void main() {
   });
 
   test('las políticas explican la comisión al artista y al fan', () {
-    final p = Politicas();
+    final p = const Politicas();
     expect(p.textoComisionArtista, contains('30%'));
     expect(p.textoComisionFan, contains('30%'));
     expect(p.textoComisionFan, contains('sin cargos extra'));

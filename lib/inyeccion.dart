@@ -265,17 +265,19 @@ final Reloj reloj = const RelojDelSistema();
 
 // Capacidades y políticas de la app (ver lib/plataforma/plataforma.dart):
 // un solo lugar para saber qué está implementado y qué se le explica al
-// usuario cuando algo no lo está. Las de notificaciones y tareas se activan
-// solo si main() inicializó de verdad el plugin y workmanager (en los tests
-// main() no corre y quedan en false). Es lazy: se evalúa en el primer acceso,
-// que en la app ocurre después de esas inicializaciones.
+// usuario cuando algo no lo está. Las de notificaciones, tareas, cámara y
+// audio se activan solo si main() inicializó de verdad cada plugin (en los
+// tests main() no corre y quedan en false). Es lazy: se evalúa en el primer
+// acceso, que en la app ocurre después de esas inicializaciones (por eso en
+// main() van antes de los avisos y los recordatorios).
 final Capacidades capacidades = Capacidades(
   notificacionesDisponibles: _notificacionesListas,
   notificacionesProgramadas: _notificacionesListas,
   tareasSegundoPlano: _tareasListas,
   camara: _camaraLista,
+  audioEnSegundoPlano: _audioEnSegundoPlano,
 );
-final Politicas politicas = Politicas();
+const Politicas politicas = Politicas();
 
 /// Servicio reactivo de conectividad (online/offline). En la app la fuente es
 /// connectivity_plus; en los tests se inyecta un FuenteConectividad falso.
@@ -407,10 +409,7 @@ Future<void> _cargarFotoPerfil(FotoViewModel vm, String? uid) async {
 /// Activa la cámara (solo Android/iOS) y carga las portadas guardadas.
 /// Va ANTES del primer acceso a [capacidades] (que es lazy). Nunca lanza.
 Future<void> inicializarFotos() async {
-  _camaraLista =
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
+  _camaraLista = Capacidades.plataformaConCamara;
   final portadas = repositorioPortadas;
   if (portadas is RepositorioPortadasSqlite) await portadas.cargar();
 }
@@ -445,11 +444,10 @@ SincronizadorAudio? _sincronizadorAudio;
 /// Arranca el audio real y lo conecta al reproductor. Va en main() antes de
 /// runApp. Nunca lanza: ante un error la app sigue sin sonido.
 Future<void> inicializarAudio() async {
-  final movil =
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
-  if (!movil || _sincronizadorAudio != null) return;
+  if (!Capacidades.plataformaConAudioEnSegundoPlano ||
+      _sincronizadorAudio != null) {
+    return;
+  }
   try {
     final motor = await crearMotorAudioService();
     _sincronizadorAudio = SincronizadorAudio(
@@ -469,7 +467,7 @@ GestorCicloVida _crearGestorCicloVida() {
     gestor,
     reproductor,
     servicioNotificaciones,
-    sigueEnSegundoPlano: () => _audioEnSegundoPlano,
+    sigueEnSegundoPlano: () => capacidades.audioEnSegundoPlano,
   );
   return gestor;
 }

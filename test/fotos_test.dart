@@ -273,7 +273,7 @@ void main() {
                   vm,
                   titulo: 'Foto de perfil',
                   capacidades: Capacidades(camara: camara),
-                  politicas: Politicas(),
+                  politicas: const Politicas(),
                 ),
                 child: const Text('cambiar'),
               ),
@@ -288,7 +288,10 @@ void main() {
 
     testWidgets('sin cámara disponible avisa y no abre nada', (tester) async {
       await abrir(tester, camara: false);
-      expect(find.text(Politicas().avisoCamaraNoDisponible), findsOneWidget);
+      expect(
+        find.text(const Politicas().avisoCamaraNoDisponible),
+        findsOneWidget,
+      );
       expect(find.text('Sacar una foto'), findsNothing);
       expect(fuente.pedidos, isEmpty);
     });
@@ -303,7 +306,7 @@ void main() {
       await tester.tap(find.text('Elegir de la galería'));
       await tester.pumpAndSettle();
       expect(fuente.pedidos, [OrigenFoto.galeria]);
-      expect(find.text(Politicas().avisoFotoFallida), findsOneWidget);
+      expect(find.text(const Politicas().avisoFotoFallida), findsOneWidget);
     });
 
     testWidgets('cancelar la cámara no muestra ningún aviso', (tester) async {

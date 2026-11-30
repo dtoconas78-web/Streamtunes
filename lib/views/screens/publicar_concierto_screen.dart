@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
+import 'package:streamtunes_demo/plataforma/plataforma.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
@@ -10,7 +11,11 @@ import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 // "Comprar entrada" del oyente. Con backend, acá se valida que el
 // perfil esté verificado antes de permitir publicar.
 class PublicarConciertoScreen extends StatefulWidget {
-  const PublicarConciertoScreen({super.key});
+  const PublicarConciertoScreen({super.key, this.politicas});
+
+  /// Textos de la app (comisión). Si no se pasa, se usa el de la app; los
+  /// tests pasan otro.
+  final Politicas? politicas;
 
   @override
   State<PublicarConciertoScreen> createState() =>
@@ -18,6 +23,8 @@ class PublicarConciertoScreen extends StatefulWidget {
 }
 
 class _PublicarConciertoScreenState extends State<PublicarConciertoScreen> {
+  Politicas get _politicas => widget.politicas ?? politicas;
+
   final _formKey = GlobalKey<FormState>();
   final _nombreCtrl = TextEditingController();
   final _lugarCtrl = TextEditingController();
@@ -90,7 +97,7 @@ class _PublicarConciertoScreenState extends State<PublicarConciertoScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  politicas.textoComisionArtista,
+                  _politicas.textoComisionArtista,
                   style: const TextStyle(color: Colors.grey, fontSize: 13),
                 ),
                 const SizedBox(height: 24),

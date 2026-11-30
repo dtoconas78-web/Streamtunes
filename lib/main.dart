@@ -31,6 +31,9 @@ Future<void> main() async {
   // Inicializa workmanager (tareas periódicas en segundo plano, ver
   // services/tareas_segundo_plano_workmanager.dart).
   await inicializarTareasSegundoPlano();
+  // Audio real: suena la música, también en segundo plano (ver inyeccion.dart).
+  // Va antes de lo que consulta [capacidades] (avisos y recordatorios).
+  await inicializarAudio();
   // Aviso al artista cuando recibe una donación (con la app abierta).
   inicializarAvisoDonaciones();
   // Reprograma los recordatorios de conciertos según las entradas y la
@@ -38,8 +41,6 @@ Future<void> main() async {
   inicializarRecordatorios();
   // Sube las reproducciones contadas a las métricas (ver inyeccion.dart).
   inicializarMetricas();
-  // Audio real: suena la música, también en segundo plano (ver inyeccion.dart).
-  await inicializarAudio();
   runApp(const MiApp());
 }
 
