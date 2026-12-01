@@ -8,6 +8,7 @@ import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/subir_musica_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/animaciones.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/seccion_audio.dart';
@@ -291,10 +292,20 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
                     const SizedBox(height: 16),
 
                     // Mientras sube muestra el progreso; si no, el botón.
-                    if (subiendo)
-                      _ProgresoSubida(progreso: _vm.progreso)
-                    else
-                      BotonPrincipal(texto: 'Publicar', onPressed: _publicar),
+                    // Son dos widgets fijos y de ancho parecido: se cruzan
+                    // con AnimatedCrossFade.
+                    AnimatedCrossFade(
+                      duration: duracionAnimacion,
+                      sizeCurve: curvaAnimacion,
+                      crossFadeState: subiendo
+                          ? CrossFadeState.showSecond
+                          : CrossFadeState.showFirst,
+                      firstChild: BotonPrincipal(
+                        texto: 'Publicar',
+                        onPressed: _publicar,
+                      ),
+                      secondChild: _ProgresoSubida(progreso: _vm.progreso),
+                    ),
                   ],
                 ),
               ),
@@ -471,8 +482,9 @@ class _ProgresoSubida extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        LinearProgressIndicator(
-          value: progreso,
+        // Avanza suave entre cada salto del 5% (ver animaciones.dart).
+        BarraProgresoAnimada(
+          valor: progreso,
           minHeight: 6,
           color: colorAcento,
           backgroundColor: colorTarjeta,

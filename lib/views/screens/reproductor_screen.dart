@@ -5,6 +5,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/animaciones.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/hoja_donacion.dart';
 import 'package:streamtunes_demo/views/widgets/modo_reproduccion_ui.dart';
@@ -102,7 +103,7 @@ class ReproductorScreen extends StatelessWidget {
                         ),
                       ),
                       IconButton(
-                        icon: Icon(
+                        icon: IconoAnimado(
                           leGusta ? Icons.favorite : Icons.favorite_border,
                           color: colorAcento,
                           size: 28,
@@ -184,7 +185,7 @@ class ReproductorScreen extends StatelessWidget {
                           iconSize: 44,
                           padding: const EdgeInsets.all(14),
                           color: Colors.black,
-                          icon: Icon(
+                          icon: IconoAnimado(
                             reproductor.reproduciendo
                                 ? Icons.pause
                                 : Icons.play_arrow,

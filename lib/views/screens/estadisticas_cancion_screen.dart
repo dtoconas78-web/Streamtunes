@@ -8,6 +8,7 @@ import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/viewmodels/metricas_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
+import 'package:streamtunes_demo/views/widgets/animaciones.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/barra_proporcion.dart';
 import 'package:streamtunes_demo/views/widgets/contenido_con_carga.dart';
@@ -201,8 +202,10 @@ class _TotalReproducciones extends StatelessWidget {
           style: TextStyle(fontSize: 14, color: Colors.grey),
         ),
         const SizedBox(height: 4),
-        Text(
-          formatearMiles(total),
+        // Cada valor nuevo entra con una transición (ver animaciones.dart).
+        NumeroAnimado(
+          valor: total,
+          texto: formatearMiles(total),
           style: const TextStyle(
             fontSize: 32,
             fontWeight: FontWeight.bold,

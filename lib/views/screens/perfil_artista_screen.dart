@@ -4,6 +4,7 @@ import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
+import 'package:streamtunes_demo/views/widgets/animaciones.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/estado_verificacion_ui.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
@@ -257,20 +258,41 @@ class _BotonSeguir extends StatelessWidget {
       listenable: seguimientoViewModel,
       builder: (context, _) {
         final sigo = seguimientoViewModel.sigo(perfil.artista.id);
-        return ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: sigo ? colorTarjeta : colorAcento,
-            foregroundColor: sigo ? Colors.white : Colors.black,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: sigo
-                  ? const BorderSide(color: colorAcento)
-                  : BorderSide.none,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+        final forma = BorderRadius.circular(20);
+        // Al seguir, el fondo, el borde y el color del texto cambian suave
+        // (AnimatedContainer + AnimatedDefaultTextStyle) en vez de saltar.
+        return AnimatedContainer(
+          duration: duracionAnimacion,
+          curve: curvaAnimacion,
+          decoration: BoxDecoration(
+            color: sigo ? colorTarjeta : colorAcento,
+            borderRadius: forma,
+            // Mismo ancho de borde en los dos estados: solo cambia el color,
+            // así el botón no se mueve.
+            border: Border.all(color: colorAcento),
           ),
-          onPressed: () => _alternar(context),
-          child: Text(sigo ? 'Siguiendo' : 'Seguir'),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: forma,
+              onTap: () => _alternar(context),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 10,
+                ),
+                child: AnimatedDefaultTextStyle(
+                  duration: duracionAnimacion,
+                  curve: curvaAnimacion,
+                  style: TextStyle(
+                    color: sigo ? Colors.white : Colors.black,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  child: Text(sigo ? 'Siguiendo' : 'Seguir'),
+                ),
+              ),
+            ),
+          ),
         );
       },
     );

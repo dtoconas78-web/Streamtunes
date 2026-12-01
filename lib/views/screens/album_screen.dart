@@ -3,6 +3,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/album.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
+import 'package:streamtunes_demo/views/widgets/animaciones.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_modo_reproduccion.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
@@ -28,7 +29,7 @@ class AlbumScreen extends StatelessWidget {
             builder: (context, _) {
               final sigo = seguimientoViewModel.sigoAlbum(album.id);
               return IconButton(
-                icon: Icon(
+                icon: IconoAnimado(
                   sigo ? Icons.favorite : Icons.favorite_border,
                   color: sigo ? colorAcento : Colors.grey,
                 ),
