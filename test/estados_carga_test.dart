@@ -249,6 +249,61 @@ void main() {
       );
       await errores.cerrar();
     });
+
+    testWidgets('AvisosDeGuardado: un error del stream no corta los avisos', (
+      tester,
+    ) async {
+      final ctrl = StreamController<String>.broadcast();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AvisosDeGuardado(
+              errores: ctrl.stream,
+              child: const SizedBox(),
+            ),
+          ),
+        ),
+      );
+      ctrl.addError(StateError('falló el stream'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      ctrl.add('donar');
+      // El evento llega en una microtarea; el segundo pump dibuja el aviso.
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.text(const Politicas().avisoErrorGuardado('donar')),
+        findsOneWidget,
+      );
+      await ctrl.close();
+    });
+
+    testWidgets('AvisosDeGuardado: si cambia el stream, escucha el nuevo', (
+      tester,
+    ) async {
+      final viejo = StreamController<String>.broadcast();
+      final nuevo = StreamController<String>.broadcast();
+      Widget armar(Stream<String> errores) => MaterialApp(
+        home: Scaffold(
+          body: AvisosDeGuardado(errores: errores, child: const SizedBox()),
+        ),
+      );
+      await tester.pumpWidget(armar(viejo.stream));
+      await tester.pumpWidget(armar(nuevo.stream));
+
+      expect(viejo.hasListener, isFalse); // se canceló la suscripción vieja
+      nuevo.add('publicar');
+      // El evento llega en una microtarea; el segundo pump dibuja el aviso.
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.text(const Politicas().avisoErrorGuardado('publicar')),
+        findsOneWidget,
+      );
+      await viejo.close();
+      await nuevo.close();
+    });
   });
 
   group('compra con límite de tiempo', () {

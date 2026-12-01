@@ -4,6 +4,7 @@ import 'package:streamtunes_demo/data/repositorio_catalogo.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/cancion.dart';
 import 'package:streamtunes_demo/models/movimiento.dart';
+import 'package:streamtunes_demo/models/resumen_movimientos.dart';
 import 'package:streamtunes_demo/services/gestor_ciclo_vida.dart';
 import 'package:streamtunes_demo/services/servicio_notificaciones.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
@@ -132,19 +133,49 @@ void main() {
       () async {
         final movimientos = lote(500);
 
-        final directo = resumenMovimientos(movimientos);
-        final enIsolate = await resumenMovimientosEnIsolate(movimientos);
+        final directo = resumirMovimientos(movimientos);
+        final enIsolate = await resumirMovimientosEnIsolate(movimientos);
 
         expect(enIsolate, directo);
-        expect(enIsolate['cantidad'], 500);
-        expect(enIsolate['cantidadVentas'], 250);
-        expect(enIsolate['cantidadDonaciones'], 250);
+        expect(enIsolate.cantidad, 500);
+        expect(enIsolate.cantidadVentas, 250);
+        expect(enIsolate.cantidadDonaciones, 250);
         expect(
-          enIsolate['montoTotal'],
+          enIsolate.totalVentas + enIsolate.totalDonaciones,
           movimientos.fold<double>(0, (a, m) => a + m.monto),
         );
       },
     );
+
+    test(
+      'con isolate, la tarea trabaja sobre una COPIA de lo capturado',
+      () async {
+        var contador = 0;
+        final resultado = await computarEnIsolate(() => ++contador);
+        expect(resultado, 1);
+        expect(contador, 0); // la memoria del isolate es otra
+      },
+    );
+
+    test(
+      'sin isolates (web) la tarea corre directo en el hilo principal',
+      () async {
+        var contador = 0;
+        final resultado = await computarEnIsolate(
+          () => ++contador,
+          conIsolate: false,
+        );
+        expect(resultado, 1);
+        expect(contador, 1); // misma memoria: no pasó por un isolate
+      },
+    );
+
+    test('sin isolates, un error de la tarea llega como error del Future', () {
+      expect(
+        computarEnIsolate<int>(() => throw StateError('x'), conIsolate: false),
+        throwsStateError,
+      );
+    });
 
     test(
       'computarEnIsolate ejecuta la tarea y devuelve su resultado',

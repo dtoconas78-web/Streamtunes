@@ -1,7 +1,9 @@
 import 'dart:isolate';
 
+import 'package:flutter/foundation.dart';
 import 'package:streamtunes_demo/models/metricas_cancion.dart';
 import 'package:streamtunes_demo/models/movimiento.dart';
+import 'package:streamtunes_demo/models/resumen_movimientos.dart';
 
 /// Umbral de uso: recién conviene mandar el cómputo a un isolate aparte
 /// cuando el lote es grande (más de [umbralIsolate] elementos) o cuando la
@@ -9,45 +11,33 @@ import 'package:streamtunes_demo/models/movimiento.dart';
 /// llamar directo a la función es más barato que crear el isolate.
 const int umbralIsolate = 200;
 
+/// Si la plataforma tiene isolates. En la web no hay: `Isolate.run` falla.
+const bool hayIsolates = !kIsWeb;
+
 /// Ejecuta [tarea] en un isolate aparte y devuelve su resultado.
 ///
 /// La tarea corre en otro hilo: no toca la UI y no bloquea el frame.
 /// Ojo: solo se pueden mandar datos "sendable" (objetos planos como los
 /// modelos de lib/models); no se pueden capturar servicios con estado.
-Future<T> computarEnIsolate<T>(T Function() tarea) => Isolate.run(tarea);
-
-/// Resumen agregado (cómputo CPU) de un lote de movimientos del artista:
-/// cantidades y montos por tipo. Es una operación pura sobre datos planos,
-/// así que se puede mandar sin problemas a un isolate.
-Map<String, Object> resumenMovimientos(List<Movimiento> movimientos) {
-  var montoVentas = 0.0;
-  var montoDonaciones = 0.0;
-  var cantidadVentas = 0;
-  var cantidadDonaciones = 0;
-  for (final movimiento in movimientos) {
-    if (movimiento.tipo == TipoMovimiento.venta) {
-      montoVentas += movimiento.monto;
-      cantidadVentas++;
-    } else {
-      montoDonaciones += movimiento.monto;
-      cantidadDonaciones++;
-    }
-  }
-  return <String, Object>{
-    'cantidad': movimientos.length,
-    'cantidadVentas': cantidadVentas,
-    'cantidadDonaciones': cantidadDonaciones,
-    'montoVentas': montoVentas,
-    'montoDonaciones': montoDonaciones,
-    'montoTotal': montoVentas + montoDonaciones,
-  };
+///
+/// En la web no hay isolates: la tarea corre directo en el hilo principal
+/// (igual que haría `compute`). Funciona, pero no evita trabar la UI.
+/// [conIsolate] permite probar ese camino en los tests.
+Future<T> computarEnIsolate<T>(
+  T Function() tarea, {
+  bool conIsolate = hayIsolates,
+}) async {
+  if (!conIsolate) return tarea();
+  return Isolate.run(tarea);
 }
 
-/// Igual que [resumenMovimientos] pero corriendo en un isolate aparte.
+/// [resumirMovimientos] en un isolate aparte. Es una función de nivel
+/// superior a propósito: la clausura solo captura [movimientos] (si se
+/// armara dentro del ViewModel podría arrastrar el ViewModel entero).
 /// Usar cuando `movimientos.length >= umbralIsolate`.
-Future<Map<String, Object>> resumenMovimientosEnIsolate(
+Future<ResumenMovimientos> resumirMovimientosEnIsolate(
   List<Movimiento> movimientos,
-) => computarEnIsolate(() => resumenMovimientos(movimientos));
+) => computarEnIsolate(() => resumirMovimientos(movimientos));
 
 /// Resumen de métricas ([resumirMetricas]) corriendo en un isolate aparte
 /// si hay muchas canciones (>= [umbralIsolate]); si no, directo.

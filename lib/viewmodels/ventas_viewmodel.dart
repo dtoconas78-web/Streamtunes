@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/data/repositorio_movimientos.dart';
 import 'package:streamtunes_demo/models/movimiento.dart';
+import 'package:streamtunes_demo/models/resumen_movimientos.dart';
 import 'package:streamtunes_demo/utils/comision.dart';
+import 'package:streamtunes_demo/utils/procesador_isolate.dart';
 import 'package:streamtunes_demo/utils/reloj.dart';
+
+export 'package:streamtunes_demo/models/resumen_movimientos.dart' show Bancador;
 
 /// Qué movimientos muestra la pantalla de Ventas y donaciones.
 enum FiltroMovimiento {
@@ -27,12 +33,18 @@ enum FiltroMovimiento {
 // UNA SOLA VEZ en el constructor y reemite los cambios, así que una compra
 // hecha desde otro VM (EntradasViewModel) también se refleja acá sin que los
 // VMs se conozcan entre sí.
+//
+// Los totales no se recalculan en cada redibujo: se calculan UNA vez por
+// cambio del repositorio ([resumirMovimientos], una sola pasada). Con muchos
+// movimientos (>= [umbralIsolate]) el cálculo va a un isolate aparte para
+// no trabar la UI; mientras tanto se sigue mostrando el resumen anterior.
 class VentasViewModel extends ChangeNotifier {
   VentasViewModel({
     required this._repositorio,
     this._reloj = const RelojDelSistema(),
   }) {
-    _repositorio.addListener(notifyListeners);
+    _repositorio.addListener(_alCambiar);
+    _recalcular();
   }
 
   final RepositorioMovimientos _repositorio;
@@ -54,19 +66,60 @@ class VentasViewModel extends ChangeNotifier {
   /// Los movimientos que pasan [filtro], del más reciente al más viejo.
   List<Movimiento> movimientosRecientes(FiltroMovimiento filtro) =>
       movimientos.where(filtro.incluye).toList().reversed.toList();
-  double get totalVentas => _sumar(TipoMovimiento.venta, (m) => m.monto);
 
-  double get totalDonaciones => _sumar(TipoMovimiento.donacion, (m) => m.monto);
+  ResumenMovimientos _resumen = ResumenMovimientos.vacio;
+  ResumenMovimientos get resumen => _resumen;
+
+  // Sube con cada cambio: un resultado del isolate que llega tarde (porque
+  // mientras tanto cambiaron los movimientos) se descarta.
+  int _version = 0;
+  bool _calculando = false;
+  bool _desechado = false;
+
+  /// true mientras el resumen se calcula en un isolate aparte.
+  bool get calculando => _calculando;
+
+  double get totalVentas => _resumen.totalVentas;
+
+  double get totalDonaciones => _resumen.totalDonaciones;
 
   /// Comisión de StreamTunes sobre las ventas de entradas (las donaciones
   /// no tienen).
-  double get totalComisiones => _sumar(TipoMovimiento.venta, (m) => m.comision);
+  double get totalComisiones => _resumen.totalComisiones;
 
-  // Suma [valor] de los movimientos del [tipo] indicado.
-  double _sumar(TipoMovimiento tipo, double Function(Movimiento) valor) =>
-      _repositorio.movimientos
-          .where((m) => m.tipo == tipo)
-          .fold<double>(0, (suma, m) => suma + valor(m));
+  void _alCambiar() {
+    _recalcular();
+    notifyListeners();
+  }
+
+  void _recalcular() {
+    final version = ++_version;
+    final movimientos = List<Movimiento>.of(_repositorio.movimientos);
+    if (movimientos.length < umbralIsolate) {
+      // Pocos datos: crear el isolate costaría más que la cuenta.
+      _resumen = resumirMovimientos(movimientos);
+      _calculando = false;
+      return;
+    }
+    _calculando = true;
+    unawaited(_recalcularEnIsolate(version, movimientos));
+  }
+
+  Future<void> _recalcularEnIsolate(
+    int version,
+    List<Movimiento> movimientos,
+  ) async {
+    try {
+      final resumen = await resumirMovimientosEnIsolate(movimientos);
+      if (_desechado || version != _version) return; // vale el último
+      _resumen = resumen;
+    } catch (e) {
+      debugPrint('No se pudo calcular el resumen de movimientos: $e');
+      if (_desechado || version != _version) return;
+    }
+    _calculando = false;
+    notifyListeners();
+  }
 
   /// Lo que recibe el artista por entradas: [totalVentas] (lo que pagaron
   /// los fans) menos [totalComisiones].
@@ -109,55 +162,12 @@ class VentasViewModel extends ChangeNotifier {
   /// "Quién te banca": donantes agrupados por nombre, de mayor a menor
   /// total. Todas las donaciones anónimas van juntas en una sola fila
   /// (con [Bancador.anonimo] en true).
-  List<Bancador> get quienesTeBancan {
-    final porNombre = <String, Bancador>{};
-    for (final m in _repositorio.movimientos) {
-      if (m.tipo != TipoMovimiento.donacion) continue;
-      final previo = porNombre[m.donante];
-      porNombre[m.donante] = Bancador(
-        nombre: m.donante,
-        total: (previo?.total ?? 0) + m.monto,
-        cantidad: (previo?.cantidad ?? 0) + 1,
-      );
-    }
-    return porNombre.values.toList()..sort((a, b) {
-      final porTotal = b.total.compareTo(a.total);
-      return porTotal != 0 ? porTotal : a.nombre.compareTo(b.nombre);
-    });
-  }
+  List<Bancador> get quienesTeBancan => _resumen.bancadores;
 
   @override
   void dispose() {
-    _repositorio.removeListener(notifyListeners);
+    _desechado = true;
+    _repositorio.removeListener(_alCambiar);
     super.dispose();
   }
-}
-
-/// Un fan que apoya al artista (o todos los anónimos juntos).
-class Bancador {
-  const Bancador({
-    required this.nombre,
-    required this.total,
-    required this.cantidad,
-  });
-
-  /// '' = donaciones anónimas.
-  final String nombre;
-  final double total;
-  final int cantidad;
-
-  bool get anonimo => nombre.isEmpty;
-
-  @override
-  bool operator ==(Object other) =>
-      other is Bancador &&
-      other.nombre == nombre &&
-      other.total == total &&
-      other.cantidad == cantidad;
-
-  @override
-  int get hashCode => Object.hash(nombre, total, cantidad);
-
-  @override
-  String toString() => 'Bancador($nombre, $total, $cantidad)';
 }
