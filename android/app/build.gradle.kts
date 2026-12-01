@@ -1,9 +1,21 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     // Firebase: procesa android/app/google-services.json (gitignored, se descarga de la consola).
     id("com.google.gms.google-services")
+}
+
+// Clave de publicación: android/key.properties (fuera de Git, ver
+// docs/PUBLICACION.md). Si no existe, el release se firma con la clave de
+// debug, que sirve para probar pero no para subir a Play Store.
+val propiedadesClave = Properties()
+val archivoClave = rootProject.file("key.properties")
+val hayClavePublicacion = archivoClave.exists()
+if (hayClavePublicacion) {
+    archivoClave.inputStream().use { propiedadesClave.load(it) }
 }
 
 android {
@@ -21,7 +33,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Atado a Firebase (google-services.json): para cambiarlo, seguir
+        // docs/PUBLICACION.md.
         applicationId = "com.example.streamtunes_demo"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -35,11 +48,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hayClavePublicacion) {
+            create("release") {
+                keyAlias = propiedadesClave.getProperty("keyAlias")
+                keyPassword = propiedadesClave.getProperty("keyPassword")
+                storeFile = rootProject.file(propiedadesClave.getProperty("storeFile"))
+                storePassword = propiedadesClave.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(
+                if (hayClavePublicacion) "release" else "debug",
+            )
         }
     }
 }
