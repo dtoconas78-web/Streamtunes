@@ -47,6 +47,7 @@ class _ComprarEntradaScreenState extends State<ComprarEntradaScreen> {
               listenable: entradasViewModel,
               builder: (context, _) => ContenidoConCarga(
                 estado: entradasViewModel.estadoCarga,
+                mensajeError: entradasViewModel.mensajeError,
                 hayDatos: entradasViewModel.conciertosDisponibles.isNotEmpty,
                 onReintentar: () => unawaited(entradasViewModel.reintentar()),
                 child: Builder(

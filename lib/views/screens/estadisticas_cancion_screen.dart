@@ -112,6 +112,7 @@ class _EstadisticasCancionScreenState extends State<EstadisticasCancionScreen> {
         listenable: _metricas,
         builder: (context, _) => ContenidoConCarga(
           estado: _metricas.estadoCarga,
+          mensajeError: _metricas.mensajeError,
           hayDatos: _esDemo || _metricas.hayDatos,
           onReintentar: () => unawaited(_metricas.reintentar()),
           child: SingleChildScrollView(

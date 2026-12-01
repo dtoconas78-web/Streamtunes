@@ -36,6 +36,9 @@ class SeguimientoViewModel extends ChangeNotifier {
   /// datos, o el error con "Reintentar".
   EstadoCarga get estadoCarga => _repositorioArtistas.estadoCarga;
 
+  /// Qué falló, en palabras del usuario (null = texto genérico).
+  String? get mensajeError => _repositorioArtistas.mensajeError;
+
   /// Vuelve a pedir los datos (botón "Reintentar").
   Future<void> reintentar() => _repositorioArtistas.reintentar();
 

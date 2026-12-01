@@ -32,6 +32,7 @@ class ExplorarScreen extends StatelessWidget {
         listenable: catalogo,
         builder: (context, _) => ContenidoConCarga(
           estado: catalogo.estadoCarga,
+          mensajeError: catalogo.mensajeError,
           hayDatos:
               catalogo.canciones.isNotEmpty || catalogo.albumes.isNotEmpty,
           onReintentar: () => unawaited(catalogo.reintentar()),

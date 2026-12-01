@@ -1,14 +1,13 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
-import 'package:streamtunes_demo/models/cancion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
+import 'package:streamtunes_demo/viewmodels/subir_musica_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/seccion_audio.dart';
@@ -23,34 +22,23 @@ class SubirMusicaScreen extends StatefulWidget {
   State<SubirMusicaScreen> createState() => _SubirMusicaScreenState();
 }
 
-// Archivo de audio simulado: entre 2 y 5 minutos, y entre 3 y 9 MB.
-const _duracionMinimaSimulada = 120; // segundos
-const _rangoDuracionSimulada = 180; // segundos
-const _pesoMinimoSimuladoMb = 3.0;
-const _rangoPesoSimuladoMb = 6.0;
-
-// Subida simulada: la barra avanza un [_avancePorTick] cada [_intervaloSubida].
-const _intervaloSubida = Duration(milliseconds: 120);
-const _avancePorTick = 0.05;
-
 class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
   final _formKey = GlobalKey<FormState>();
   final _tituloCtrl = TextEditingController();
   final _anioCtrl = TextEditingController(text: DateTime.now().year.toString());
   final _descripcionCtrl = TextEditingController();
-  final _azar = Random();
   final List<PistaBorrador> _pistas = [];
-  int _contadorArchivos = 0;
 
+  // Estado del formulario (lo que el usuario va eligiendo).
   bool _esAlbum = false;
   Color _colorPortada = coloresPortada.first;
   String _genero = generos.first;
   bool _publica = true;
   bool _errorAudio = false; // muestra el error si falta audio
-  bool _subiendo = false;
-  double _progreso = 0;
-  Timer? _timer;
-  VoidCallback? _cancelarCicloVida;
+
+  // La subida y la publicación las maneja el ViewModel (también frena la
+  // subida en segundo plano, ver SubirMusicaViewModel).
+  late final SubirMusicaViewModel _vm;
 
   // Foto de portada opcional (cámara o galería). Si no se publica, el
   // archivo se borra al salir de la pantalla.
@@ -59,34 +47,23 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
     almacen: almacenFotos,
     prefijo: 'portada',
   );
-  bool _portadaPublicada = false;
 
   @override
   void initState() {
     super.initState();
-    // Si hay una subida en curso, su avance se frena al ir a segundo plano y
-    // se reanuda al volver (subtarea 9.2, ver gestor_ciclo_vida.dart).
-    _cancelarCicloVida = gestorCicloVida.registrar(
-      alPausar: _pausarSubida,
-      alReanudar: _reanudarSubida,
-    );
-  }
-
-  void _pausarSubida() {
-    if (!_subiendo) return;
-    _timer?.cancel();
-    _timer = null;
-  }
-
-  void _reanudarSubida() {
-    if (_subiendo) _iniciarAvance();
+    _vm = SubirMusicaViewModel(
+      publicar: catalogo.publicar,
+      asignarPortada: repositorioPortadas.asignar,
+      cicloVida: gestorCicloVida,
+    )..addListener(_alCambiarSubida);
   }
 
   @override
   void dispose() {
-    _cancelarCicloVida?.call();
-    _timer?.cancel();
-    if (!_portadaPublicada) unawaited(_portada.descartar());
+    _vm
+      ..removeListener(_alCambiarSubida)
+      ..dispose();
+    if (!_vm.portadaPublicada) unawaited(_portada.descartar());
     _portada.dispose();
     _tituloCtrl.dispose();
     _anioCtrl.dispose();
@@ -95,6 +72,14 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
       pista.titulo.dispose();
     }
     super.dispose();
+  }
+
+  // Cuando terminó de publicar: avisa y vuelve al perfil.
+  void _alCambiarSubida() {
+    final mensaje = _vm.publicado;
+    if (mensaje == null || !mounted) return;
+    mostrarAviso(context, mensaje);
+    Navigator.pop(context);
   }
 
   // Libera el controlador después del próximo frame, cuando el campo
@@ -117,20 +102,14 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
     }
   }
 
-  // SIMULADO: crea un archivo falso con duración y peso al azar, dentro de
-  // los rangos de [_duracionMinimaSimulada] y [_pesoMinimoSimuladoMb].
-  // Con el paquete file_picker, acá se abre el selector de archivos de audio
-  // y se validan el peso y la duración máximos.
   void _agregarPista() {
-    _contadorArchivos++;
+    final audio = _vm.nuevoAudio();
     setState(() {
       _pistas.add(
         PistaBorrador(
-          archivo: 'audio_$_contadorArchivos.mp3',
-          segundos:
-              _duracionMinimaSimulada +
-              _azar.nextInt(_rangoDuracionSimulada + 1),
-          mb: _pesoMinimoSimuladoMb + _azar.nextDouble() * _rangoPesoSimuladoMb,
+          archivo: audio.archivo,
+          segundos: audio.segundos,
+          mb: audio.mb,
         ),
       );
       _errorAudio = false;
@@ -145,81 +124,46 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
 
   void _publicar() {
     final formularioOk = _formKey.currentState!.validate();
-    final audioOk = _esAlbum ? _pistas.length >= 2 : _pistas.length == 1;
+    final audioOk = SubirMusicaViewModel.audiosValidos(
+      esAlbum: _esAlbum,
+      cantidad: _pistas.length,
+    );
     setState(() => _errorAudio = !audioOk);
     if (!formularioOk || !audioOk) return;
-
-    // Simula la subida: la barra avanza hasta completarse.
-    setState(() {
-      _subiendo = true;
-      _progreso = 0;
-    });
-    _iniciarAvance();
-  }
-
-  void _iniciarAvance() {
-    _timer ??= Timer.periodic(_intervaloSubida, (timer) {
-      setState(() => _progreso = min(1.0, _progreso + _avancePorTick));
-      if (_progreso >= 1) {
-        timer.cancel();
-        _terminar();
-      }
-    });
-  }
-
-  // Agrega lo subido a las listas de la app y vuelve al perfil.
-  void _terminar() {
-    final titulo = _tituloCtrl.text.trim();
-    final descripcion = _descripcionCtrl.text.trim();
-
-    final nuevas = [
-      for (var i = 0; i < _pistas.length; i++)
-        Cancion(
-          id: 'pista-${DateTime.now().millisecondsSinceEpoch}-$i',
-          titulo: _esAlbum ? _pistas[i].titulo.text.trim() : titulo,
-          duracionSegundos: _pistas[i].segundos,
-          reproducciones: 0,
-          tendencia: 'Recién publicada',
-          lugar: 'Sin datos todavía',
-          horarioPico: 'Sin datos todavía',
-          colorPortada: _colorPortada.toARGB32(),
-          genero: _genero,
-          descripcion: descripcion,
-          publica: _publica,
-        ),
-    ];
-
-    // El catálogo es el dueño de las listas: publica y notifica solo.
-    final idAlbum = catalogo.publicar(
-      nuevas: nuevas,
-      tituloAlbum: _esAlbum ? titulo : null,
-      anioAlbum: _anioCtrl.text.trim(),
-      colorPortada: _colorPortada.toARGB32(),
+    _vm.publicar(
+      DatosPublicacion(
+        esAlbum: _esAlbum,
+        titulo: _tituloCtrl.text.trim(),
+        pistas: [
+          for (final p in _pistas)
+            (
+              audio: (archivo: p.archivo, segundos: p.segundos, mb: p.mb),
+              titulo: p.titulo.text.trim(),
+            ),
+        ],
+        colorPortada: _colorPortada.toARGB32(),
+        genero: _genero,
+        publica: _publica,
+        descripcion: _descripcionCtrl.text.trim(),
+        anio: _anioCtrl.text.trim(),
+        rutaPortada: _portada.ruta,
+      ),
     );
-    // La foto de portada (si hay) queda para el álbum y sus canciones.
-    final rutaPortada = _portada.ruta;
-    if (rutaPortada != null) {
-      _portadaPublicada = true;
-      unawaited(
-        repositorioPortadas.asignar([
-          ?idAlbum,
-          for (final c in nuevas) c.id,
-        ], rutaPortada),
-      );
-    }
-
-    mostrarAviso(
-      context,
-      _esAlbum ? 'Álbum "$titulo" publicado' : '"$titulo" publicada',
-    );
-    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     // No deja salir de la pantalla mientras se está subiendo.
+    return ListenableBuilder(
+      listenable: _vm,
+      builder: (context, _) => _formulario(context),
+    );
+  }
+
+  Widget _formulario(BuildContext context) {
+    final subiendo = _vm.subiendo;
     return PopScope(
-      canPop: !_subiendo,
+      canPop: !subiendo,
       child: Scaffold(
         appBar: AppBar(title: const Text('Subir música')),
         body: SafeArea(
@@ -227,7 +171,7 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
             padding: const EdgeInsets.all(24),
             // Mientras sube, no se puede tocar nada del formulario.
             child: AbsorbPointer(
-              absorbing: _subiendo,
+              absorbing: subiendo,
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -347,8 +291,8 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
                     const SizedBox(height: 16),
 
                     // Mientras sube muestra el progreso; si no, el botón.
-                    if (_subiendo)
-                      _ProgresoSubida(progreso: _progreso)
+                    if (subiendo)
+                      _ProgresoSubida(progreso: _vm.progreso)
                     else
                       BotonPrincipal(texto: 'Publicar', onPressed: _publicar),
                   ],

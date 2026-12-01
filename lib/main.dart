@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
@@ -43,6 +45,11 @@ Future<void> main() async {
   // Sube las reproducciones contadas a las métricas (ver inyeccion.dart).
   inicializarMetricas();
   runApp(const MiApp());
+  // Al tocar una notificación se abre su pantalla; también la que abrió la
+  // app estando cerrada (ver navigation/navegacion.dart).
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => unawaited(inicializarToquesNotificaciones()),
+  );
 }
 
 class MiApp extends StatelessWidget {

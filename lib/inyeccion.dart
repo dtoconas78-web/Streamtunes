@@ -39,6 +39,7 @@ import 'package:streamtunes_demo/services/fuente_conectividad.dart';
 import 'package:streamtunes_demo/services/fuente_de_fotos.dart';
 import 'package:streamtunes_demo/services/fuente_image_picker.dart';
 import 'package:streamtunes_demo/services/gestor_ciclo_vida.dart';
+import 'package:streamtunes_demo/services/observador_memoria.dart';
 import 'package:streamtunes_demo/services/persistencia_local.dart';
 import 'package:streamtunes_demo/services/servicio_conectividad.dart';
 import 'package:streamtunes_demo/services/servicio_notificaciones.dart';
@@ -47,6 +48,7 @@ import 'package:streamtunes_demo/services/sincronizacion_metricas.dart';
 import 'package:streamtunes_demo/services/sincronizador_recordatorios.dart';
 import 'package:streamtunes_demo/services/tareas_segundo_plano.dart';
 import 'package:streamtunes_demo/services/tareas_segundo_plano_workmanager.dart';
+import 'package:streamtunes_demo/services/toques_notificaciones.dart';
 import 'package:streamtunes_demo/utils/reloj.dart';
 import 'package:streamtunes_demo/viewmodels/auth_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/catalogo_viewmodel.dart';
@@ -306,10 +308,14 @@ GestorCicloVida? _gestorCicloVida;
 GestorCicloVida get gestorCicloVida =>
     _gestorCicloVida ??= _crearGestorCicloVida();
 
+/// Libera la caché de imágenes cuando el sistema avisa poca memoria.
+final ObservadorMemoria observadorMemoria = ObservadorMemoria();
+
 /// Activa el gestor de ciclo de vida: crea el AppLifecycleListener y registra
 /// los callbacks que frenan/reanudan la reproducción al ir a segundo plano.
 void inicializarCicloVida() {
   _gestorCicloVida ??= _crearGestorCicloVida();
+  observadorMemoria.iniciar();
 }
 
 /// Servicio de notificaciones locales (aviso de reproducción en pausa al ir
@@ -335,6 +341,12 @@ Future<void> inicializarNotificaciones() async {
     debugPrint('Notificaciones no disponibles: $e');
   }
 }
+
+/// Toques de las notificaciones (payload) y la que abrió la app.
+FuenteToques get fuenteToques => _notificacionesLocal;
+
+/// Si el plugin de notificaciones quedó listo (para atender los toques).
+bool get notificacionesListas => _notificacionesListas;
 
 // --- Tareas en segundo plano (workmanager) ---
 final ServicioTareasWorkmanager _tareasWorkmanager =

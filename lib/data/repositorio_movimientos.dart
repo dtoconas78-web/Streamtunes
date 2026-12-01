@@ -21,6 +21,10 @@ abstract class RepositorioMovimientos extends ChangeNotifier {
   /// de Firestore lo sobreescriben (ver CargaRemota).
   EstadoCarga get estadoCarga => EstadoCarga.listo;
 
+  /// Mensaje para el usuario del último error de carga (null = ninguno o
+  /// sin detalle). Los de Firestore lo sobreescriben (ver CargaRemota).
+  String? get mensajeError => null;
+
   /// Vuelve a pedir los datos (en memoria no hace falta).
   Future<void> reintentar() async {}
 }

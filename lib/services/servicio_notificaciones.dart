@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:streamtunes_demo/models/concierto.dart';
 import 'package:streamtunes_demo/services/servicio_recordatorios.dart';
+import 'package:streamtunes_demo/services/toques_notificaciones.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/utils/reloj.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -28,8 +31,11 @@ abstract class ServicioNotificaciones {
 }
 
 /// Implementación real con flutter_local_notifications (Android).
+///
+/// Cada notificación lleva un payload ([DestinoAviso]) y los toques se
+/// convierten en un Stream ([toques]); quien lo escucha decide a dónde ir.
 class ServicioNotificacionesLocal
-    implements ServicioNotificaciones, ServicioRecordatorios {
+    implements ServicioNotificaciones, ServicioRecordatorios, FuenteToques {
   ServicioNotificacionesLocal({
     FlutterLocalNotificationsPlugin? plugin,
     this._reloj = const RelojDelSistema(),
@@ -46,6 +52,21 @@ class ServicioNotificacionesLocal
   int _contadorDonaciones = 0;
   static const String _canalId = 'reproduccion_segundo_plano';
   bool _inicializado = false;
+
+  // Del callback del plugin al Stream (broadcast: lo escucha la app).
+  final StreamController<String> _toques = StreamController<String>.broadcast();
+
+  @override
+  Stream<String> get toques => _toques.stream;
+
+  /// Si la app estaba cerrada y la abrió una notificación, su payload.
+  @override
+  Future<String?> payloadInicial() async {
+    await inicializar();
+    final detalles = await _plugin.getNotificationAppLaunchDetails();
+    if (!(detalles?.didNotificationLaunchApp ?? false)) return null;
+    return detalles!.notificationResponse?.payload;
+  }
 
   static const AndroidNotificationDetails
   _canalRecordatorios = AndroidNotificationDetails(
@@ -85,6 +106,12 @@ class ServicioNotificacionesLocal
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
+      // El usuario tocó una notificación con la app abierta o en segundo
+      // plano (si la abrió estando cerrada, ver [payloadInicial]).
+      onDidReceiveNotificationResponse: (respuesta) {
+        final payload = respuesta.payload;
+        if (payload != null) _toques.add(payload);
+      },
     );
     _inicializado = true;
   }
@@ -105,6 +132,7 @@ class ServicioNotificacionesLocal
           autoCancel: false,
         ),
       ),
+      payload: DestinoAviso.reproductor.payload,
     );
   }
 
@@ -142,6 +170,7 @@ class ServicioNotificacionesLocal
         android: _canalRecordatorios,
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: DestinoAviso.entradas.payload,
     );
     debugPrint('Recordatorio programado para "${concierto.nombre}": $momento');
   }
@@ -163,6 +192,7 @@ class ServicioNotificacionesLocal
           : '${nombres.length} conciertos nuevos',
       body: nombres.join(', '),
       notificationDetails: const NotificationDetails(android: _canalNovedades),
+      payload: DestinoAviso.comprarEntrada.payload,
     );
   }
 
@@ -178,6 +208,7 @@ class ServicioNotificacionesLocal
       title: texto.titulo,
       body: texto.cuerpo,
       notificationDetails: const NotificationDetails(android: _canalDonaciones),
+      payload: DestinoAviso.ventas.payload,
     );
   }
 }

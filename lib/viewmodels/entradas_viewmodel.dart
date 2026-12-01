@@ -60,6 +60,9 @@ class EntradasViewModel extends ChangeNotifier {
   /// datos, o el error con "Reintentar".
   EstadoCarga get estadoCarga => _repositorioEntradas.estadoCarga;
 
+  /// Qué falló, en palabras del usuario (null = texto genérico).
+  String? get mensajeError => _repositorioEntradas.mensajeError;
+
   /// Vuelve a pedir los datos (botón "Reintentar").
   Future<void> reintentar() => _repositorioEntradas.reintentar();
   // Reloj para sellar la fecha de los movimientos económicos (lógica de
@@ -78,6 +81,12 @@ class EntradasViewModel extends ChangeNotifier {
   // Vistas de solo lectura: las altas/bajas pasan por [publicarConcierto] y
   // [comprar]/[comprarAsync].
   List<Entrada> get entradasCompradas => _repositorioEntradas.entradasCompradas;
+
+  /// Las entradas compradas, de la fecha más próxima a la más lejana (lo que
+  /// muestra "Mis entradas"; ordenar es trabajo del ViewModel, no de la vista).
+  List<Entrada> get entradasPorFecha => List.unmodifiable(
+    List.of(entradasCompradas)..sort((a, b) => a.fecha.compareTo(b.fecha)),
+  );
   List<Concierto> get conciertosDisponibles =>
       _repositorioEntradas.conciertosDisponibles;
 

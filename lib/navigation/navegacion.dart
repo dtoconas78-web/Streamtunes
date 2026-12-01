@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
+import 'package:streamtunes_demo/services/toques_notificaciones.dart';
 
 // Llave del Navigator: permite abrir pantallas desde el mini-player,
 // que está por encima del Navigator y no tiene su propio contexto de navegación.
@@ -17,6 +18,59 @@ void cerrarSesion() {
 // Abre el reproductor grande (ruta nombrada: el observador la reconoce igual).
 void abrirReproductor() {
   navegadorKey.currentState?.pushNamed(Rutas.reproductor);
+}
+
+// --- Toques de notificaciones ---
+
+/// Pantalla a la que lleva cada destino de notificación.
+String rutaDeDestino(DestinoAviso destino) => switch (destino) {
+  DestinoAviso.entradas => Rutas.entradas,
+  DestinoAviso.comprarEntrada => Rutas.comprarEntrada,
+  DestinoAviso.ventas => Rutas.ventas,
+  DestinoAviso.reproductor => Rutas.reproductor,
+};
+
+/// Si el usuario actual puede ver ese destino (cada pantalla es de un rol).
+bool puedeAbrirDestino(DestinoAviso destino) => switch (destino) {
+  DestinoAviso.entradas ||
+  DestinoAviso.comprarEntrada => authViewModel.esOyente,
+  DestinoAviso.ventas => authViewModel.esArtista,
+  DestinoAviso.reproductor =>
+    authViewModel.estaLogueado && reproductor.hayCancion,
+};
+
+AtencionToques? _atencionToques;
+
+/// Al tocar una notificación se abre su pantalla (con la app abierta, en
+/// segundo plano o cerrada). Se llama una vez desde main, después de
+/// inicializar las notificaciones.
+Future<void> inicializarToquesNotificaciones() async {
+  if (!notificacionesListas || _atencionToques != null) return;
+  final atencion = _atencionToques = AtencionToques(
+    fuente: fuenteToques,
+    sesion: authViewModel,
+    puedeAbrir: puedeAbrirDestino,
+    // Después del frame: si el toque llegó junto con el login, primero se
+    // arma el home del usuario y recién ahí se apila la pantalla.
+    abrir: (destino) {
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) => _abrirDestino(destino))
+        ..scheduleFrame();
+    },
+  );
+  await atencion.iniciar();
+}
+
+void _abrirDestino(DestinoAviso destino) {
+  final navegador = navegadorKey.currentState;
+  if (navegador == null) return;
+  if (destino == DestinoAviso.reproductor) {
+    // El reproductor se abre con su función (lo reconoce el observador).
+    if (!reproductor.pantallaCompletaAbierta) abrirReproductor();
+    return;
+  }
+  // Desde el home, sin apilar la misma pantalla dos veces.
+  navegador.pushNamedAndRemoveUntil(rutaDeDestino(destino), (r) => r.isFirst);
 }
 
 // Estado de navegación compartido: sabe si hay una ruta apilada encima del

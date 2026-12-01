@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Usamos la cámara para sacar tu foto de perfil o la portada de tu música.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Usamos la galería para elegir tu foto de perfil o la portada de tu música.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
