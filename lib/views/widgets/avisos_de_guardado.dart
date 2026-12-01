@@ -31,7 +31,27 @@ class _AvisosDeGuardadoState extends State<AvisosDeGuardado> {
   @override
   void initState() {
     super.initState();
-    _suscripcion = widget.errores.listen(_mostrar);
+    _suscribir();
+  }
+
+  // Siempre con onError: un listen sin onError deja el error sin atrapar.
+  // Un error del stream no corta los avisos que vengan después.
+  void _suscribir() {
+    _suscripcion = widget.errores.listen(
+      _mostrar,
+      onError: (Object e) =>
+          debugPrint('AvisosDeGuardado: error en el stream de avisos: $e'),
+    );
+  }
+
+  @override
+  void didUpdateWidget(AvisosDeGuardado anterior) {
+    super.didUpdateWidget(anterior);
+    // Si cambió el stream, se deja el viejo y se escucha el nuevo.
+    if (anterior.errores != widget.errores) {
+      unawaited(_suscripcion?.cancel());
+      _suscribir();
+    }
   }
 
   void _mostrar(String operacion) {
