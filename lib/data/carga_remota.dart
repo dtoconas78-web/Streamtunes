@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:streamtunes_demo/data/errores_datos.dart';
 
 /// En qué estado están los datos que llegan de afuera (Firestore): los tres
 /// estados de un Future, llevados a la pantalla.
@@ -38,6 +39,11 @@ mixin CargaRemota on ChangeNotifier {
   Object? ultimoError;
 
   EstadoCarga get estadoCarga => _estadoCarga;
+
+  /// El error de carga traducido para el usuario (ver errores_datos.dart):
+  /// el repositorio es el que conoce los códigos de Firebase, no la vista.
+  String? get mensajeError =>
+      _estadoCarga == EstadoCarga.error ? mensajeParaError(ultimoError) : null;
 
   /// Crea las suscripciones, una por colección, con [escuchar].
   @protected

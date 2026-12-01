@@ -21,6 +21,7 @@ class ContenidoConCarga extends StatelessWidget {
     required this.onReintentar,
     required this.child,
     this.politicas,
+    this.mensajeError,
   });
 
   final EstadoCarga estado;
@@ -30,6 +31,9 @@ class ContenidoConCarga extends StatelessWidget {
 
   /// Textos de los avisos. Si no se pasa, se usa el de la app.
   final Politicas? politicas;
+
+  /// Qué falló, ya traducido por el repositorio (null = texto genérico).
+  final String? mensajeError;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +50,10 @@ class ContenidoConCarga extends StatelessWidget {
             children: [
               const Icon(Icons.cloud_off, size: 48, color: Colors.grey),
               const SizedBox(height: 12),
-              Text(pols.avisoErrorCarga, textAlign: TextAlign.center),
+              Text(
+                mensajeError ?? pols.avisoErrorCarga,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: onReintentar,
@@ -68,7 +75,7 @@ class ContenidoConCarga extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      pols.avisoErrorActualizacion,
+                      mensajeError ?? pols.avisoErrorActualizacion,
                       style: const TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),

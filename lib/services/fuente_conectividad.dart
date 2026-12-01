@@ -21,14 +21,19 @@ class FuenteConectividadPlus implements FuenteConectividad {
 
   final Connectivity _connectivity;
 
+  /// La lista puede traer varias redes a la vez (wifi + vpn): hay red si
+  /// alguna no es [ConnectivityResult.none]. [Stream.distinct] evita avisar
+  /// dos veces lo mismo (pasar de wifi a datos sigue siendo "hay red").
   @override
-  Stream<bool> get cambios => _connectivity.onConnectivityChanged.map(
-    (resultados) => resultados.any((r) => r != ConnectivityResult.none),
-  );
+  Stream<bool> get cambios =>
+      _connectivity.onConnectivityChanged.map(hayAlgunaRed).distinct();
 
   @override
   Future<bool> get estadoActual async {
-    final resultados = await _connectivity.checkConnectivity();
-    return resultados.any((r) => r != ConnectivityResult.none);
+    return hayAlgunaRed(await _connectivity.checkConnectivity());
   }
 }
+
+/// true si alguna de las redes conectadas no es [ConnectivityResult.none].
+bool hayAlgunaRed(List<ConnectivityResult> resultados) =>
+    resultados.any((r) => r != ConnectivityResult.none);

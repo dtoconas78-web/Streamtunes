@@ -28,6 +28,9 @@ class MetricasViewModel extends ChangeNotifier {
   /// datos, o el error con "Reintentar".
   EstadoCarga get estadoCarga => _repositorio.estadoCarga;
 
+  /// Qué falló, en palabras del usuario (null = texto genérico).
+  String? get mensajeError => _repositorio.mensajeError;
+
   /// Vuelve a pedir los datos (botón "Reintentar").
   Future<void> reintentar() => _repositorio.reintentar();
   final MetricasDeEjemplo _deEjemplo;

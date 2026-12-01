@@ -39,6 +39,7 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
         listenable: ventasViewModel,
         builder: (context, _) => ContenidoConCarga(
           estado: ventasViewModel.estadoCarga,
+          mensajeError: ventasViewModel.mensajeError,
           hayDatos: ventasViewModel.movimientos.isNotEmpty,
           onReintentar: () => unawaited(ventasViewModel.reintentar()),
           child: Builder(

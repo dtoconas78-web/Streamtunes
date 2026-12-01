@@ -31,6 +31,7 @@ class DonarScreen extends StatelessWidget {
         listenable: seguimientoViewModel,
         builder: (context, _) => ContenidoConCarga(
           estado: seguimientoViewModel.estadoCarga,
+          mensajeError: seguimientoViewModel.mensajeError,
           hayDatos:
               seguimientoViewModel.seguidos.isNotEmpty ||
               seguimientoViewModel.noSeguidos.isNotEmpty,

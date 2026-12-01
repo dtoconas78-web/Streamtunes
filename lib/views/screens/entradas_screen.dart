@@ -24,12 +24,12 @@ class EntradasScreen extends StatelessWidget {
         listenable: entradasViewModel,
         builder: (context, _) => ContenidoConCarga(
           estado: entradasViewModel.estadoCarga,
+          mensajeError: entradasViewModel.mensajeError,
           hayDatos: entradasViewModel.entradasCompradas.isNotEmpty,
           onReintentar: () => unawaited(entradasViewModel.reintentar()),
           child: Builder(
             builder: (context) {
-              final lista = List.of(entradasViewModel.entradasCompradas)
-                ..sort((a, b) => a.fecha.compareTo(b.fecha));
+              final lista = entradasViewModel.entradasPorFecha;
               if (lista.isEmpty) {
                 return const Center(
                   child: Column(
