@@ -66,9 +66,18 @@ class VentasViewModel extends ChangeNotifier {
   // [registrarDonacion] (o desde otros VMs vía el repo, que notifica).
   List<Movimiento> get movimientos => _repositorio.movimientos;
 
-  /// Los movimientos que pasan [filtro], del más reciente al más viejo.
-  List<Movimiento> movimientosRecientes(FiltroMovimiento filtro) =>
-      movimientos.where(filtro.incluye).toList().reversed.toList();
+  /// Los movimientos que pasan [filtro], del más reciente al más viejo
+  /// (por fecha: Firestore no los entrega en orden). Con la misma fecha,
+  /// primero el último registrado.
+  List<Movimiento> movimientosRecientes(FiltroMovimiento filtro) {
+    final filtrados = movimientos.where(filtro.incluye).toList();
+    final indices = List<int>.generate(filtrados.length, (i) => i)
+      ..sort((a, b) {
+        final porFecha = filtrados[b].fecha.compareTo(filtrados[a].fecha);
+        return porFecha != 0 ? porFecha : b.compareTo(a);
+      });
+    return List.unmodifiable([for (final i in indices) filtrados[i]]);
+  }
 
   ResumenMovimientos _resumen = ResumenMovimientos.vacio;
   ResumenMovimientos get resumen => _resumen;

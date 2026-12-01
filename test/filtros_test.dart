@@ -41,6 +41,32 @@ void main() {
     });
   });
 
+  test('VentasViewModel.movimientosRecientes ordena por fecha aunque la '
+      'base los entregue desordenados', () {
+    Movimiento m(String detalle, int dia, int mes) => Movimiento(
+      tipo: TipoMovimiento.donacion,
+      detalle: detalle,
+      monto: 500,
+      fecha: DateTime(2026, mes, dia),
+    );
+    // El orden en que llegaron de Firestore en el emulador.
+    final vm = VentasViewModel(
+      repositorio: RepositorioMovimientosMemoria(
+        movimientos: [
+          m('1 dic', 1, 12),
+          m('27 nov', 27, 11),
+          m('28 nov (b)', 28, 11),
+          m('30 nov', 30, 11),
+          m('28 nov (a)', 28, 11),
+        ],
+      ),
+    );
+    expect(
+      vm.movimientosRecientes(FiltroMovimiento.todos).map((x) => x.detalle),
+      ['1 dic', '30 nov', '28 nov (a)', '28 nov (b)', '27 nov'],
+    );
+  });
+
   group('CatalogoViewModel.buscar', () {
     final catalogo = CatalogoViewModel(
       repositorio: RepositorioCatalogoMemoria(),
