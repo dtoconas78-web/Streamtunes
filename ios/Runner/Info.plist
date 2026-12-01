@@ -6,6 +6,10 @@
 	<string>Usamos la cámara para sacar tu foto de perfil o la portada de tu música.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Usamos la galería para elegir tu foto de perfil o la portada de tu música.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
