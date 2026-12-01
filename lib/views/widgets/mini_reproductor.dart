@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/views/widgets/animaciones.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 
 // Barra chica que acompaña en todas las pantallas mientras haya una canción
@@ -34,8 +35,8 @@ class MiniReproductor extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Línea fina de progreso arriba del mini-player.
-                LinearProgressIndicator(
-                  value: progreso.clamp(0.0, 1.0),
+                BarraProgresoAnimada(
+                  valor: progreso,
                   minHeight: 2,
                   backgroundColor: colorFondo,
                   color: colorAcento,
@@ -80,7 +81,7 @@ class MiniReproductor extends StatelessWidget {
                         // main.dart) un Tooltip no encuentra el Overlay y
                         // rompe la pantalla.
                         IconButton(
-                          icon: Icon(
+                          icon: IconoAnimado(
                             reproductor.reproduciendo
                                 ? Icons.pause
                                 : Icons.play_arrow,
