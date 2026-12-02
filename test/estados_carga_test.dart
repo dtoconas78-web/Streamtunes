@@ -328,6 +328,14 @@ void main() {
     });
 
     test('si falla (sin red), es un error y no "sin entradas"', () async {
+      // El repositorio y el ViewModel registran el error con debugPrint. Se
+      // captura en vez de imprimirlo, así la salida de `flutter test` queda
+      // limpia.
+      final logs = <String?>[];
+      final debugPrintOriginal = debugPrint;
+      debugPrint = (mensaje, {wrapWidth}) => logs.add(mensaje);
+      addTearDown(() => debugPrint = debugPrintOriginal);
+
       final fuente = _FuenteControlada()
         ..errorEnTransaccion = StateError('unavailable');
       final repo = RepositorioEntradasFirestore(
@@ -345,6 +353,7 @@ void main() {
       expect(ok, isFalse);
       expect(vm.ultimoResultadoCompra, ResultadoCompra.error);
       expect(vm.compraSinConfirmar, isFalse);
+      expect(logs, contains('La compra falló: Bad state: unavailable'));
       await repo.cerrar();
     });
 
