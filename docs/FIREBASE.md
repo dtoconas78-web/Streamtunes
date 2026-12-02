@@ -129,6 +129,10 @@ movimientos/{id}   { tipo: venta|donacion, detalle, monto, fecha, usuarioId }
 
 ### Reglas de seguridad — riesgo documentado (sin cambios en esta etapa)
 
+> Actualización: las reglas ahora están versionadas en `firestore.rules`, con
+> la colección `dispositivos` (push) restringida a su dueño. Ver
+> `docs/PUSH.md`, "Reglas", antes de publicarlas.
+
 Las reglas actuales son lectura pública / escritura con `request.auth != null`.
 **Ojo:** un usuario autenticado ANÓNIMAMENTE también tiene uid y cumple esa
 condición, así que hoy también puede escribir. No se tocan las reglas en este

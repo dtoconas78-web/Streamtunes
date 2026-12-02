@@ -34,6 +34,49 @@ abstract class FuenteToques {
   Future<String?> payloadInicial();
 }
 
+/// Junta varias fuentes de toques (notificaciones locales y push): los
+/// toques de todas van al mismo lugar.
+class FuenteToquesCombinada implements FuenteToques {
+  FuenteToquesCombinada(this._fuentes);
+
+  final List<FuenteToques> _fuentes;
+
+  @override
+  Stream<String> get toques {
+    final juntos = StreamController<String>.broadcast();
+    final suscripciones = <StreamSubscription<String>>[];
+    juntos.onListen = () {
+      for (final f in _fuentes) {
+        suscripciones.add(
+          f.toques.listen(juntos.add, onError: juntos.addError),
+        );
+      }
+    };
+    juntos.onCancel = () async {
+      for (final s in suscripciones) {
+        await s.cancel();
+      }
+      suscripciones.clear();
+    };
+    return juntos.stream;
+  }
+
+  /// La primera fuente que diga que abrió la app (una sola pudo abrirla).
+  /// Si una falla, se siguen consultando las demás.
+  @override
+  Future<String?> payloadInicial() async {
+    for (final f in _fuentes) {
+      try {
+        final payload = await f.payloadInicial();
+        if (payload != null) return payload;
+      } catch (e) {
+        debugPrint('No se pudo leer la notificación que abrió la app: $e');
+      }
+    }
+    return null;
+  }
+}
+
 /// Lleva al usuario a la pantalla de la notificación que tocó, tanto con la
 /// app abierta ([FuenteToques.toques]) como cuando la notificación la abrió
 /// ([FuenteToques.payloadInicial]).

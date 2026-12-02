@@ -19,7 +19,9 @@ App móvil (Flutter) para escuchar música gratis, pensada para artistas "under"
     si no sigue al artista se le ofrece "Seguir y donar"). Cada donación guarda
     `donante` ('' = anónima) y `artistaId`. El artista ve "Quién te banca" en su
     perfil y recibe una notificación local por cada donación nueva mientras tiene
-    la app abierta (`services/aviso_donaciones.dart`; sin push ni servidor).
+    la app abierta (`services/aviso_donaciones.dart`). Las notificaciones push
+    (FCM, también con la app cerrada) están en `docs/PUSH.md`: la app ya
+    registra el dispositivo; el envío desde el servidor es la fase 2.
   - **Métricas reales:** una reproducción cuenta cuando se escuchan 30 s (o la
     canción entera si es más corta; adelantar no suma). Se guarda en la cola local
     SQLite (`reproducciones`, esquema v2) con la ciudad que el oyente declara en su

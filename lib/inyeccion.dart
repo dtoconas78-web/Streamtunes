@@ -10,6 +10,7 @@ import 'package:streamtunes_demo/data/repositorio_catalogo.dart';
 import 'package:streamtunes_demo/data/repositorio_catalogo_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_ciudad.dart';
 import 'package:streamtunes_demo/data/repositorio_configuracion.dart';
+import 'package:streamtunes_demo/data/repositorio_dispositivos.dart';
 import 'package:streamtunes_demo/data/repositorio_entradas.dart';
 import 'package:streamtunes_demo/data/repositorio_entradas_firestore.dart';
 import 'package:streamtunes_demo/data/repositorio_foto_perfil.dart';
@@ -41,6 +42,9 @@ import 'package:streamtunes_demo/services/fuente_image_picker.dart';
 import 'package:streamtunes_demo/services/gestor_ciclo_vida.dart';
 import 'package:streamtunes_demo/services/observador_memoria.dart';
 import 'package:streamtunes_demo/services/persistencia_local.dart';
+import 'package:streamtunes_demo/services/push/fuente_push_firebase.dart';
+import 'package:streamtunes_demo/services/push/mensajes_push.dart';
+import 'package:streamtunes_demo/services/push/registro_dispositivo.dart';
 import 'package:streamtunes_demo/services/servicio_conectividad.dart';
 import 'package:streamtunes_demo/services/servicio_notificaciones.dart';
 import 'package:streamtunes_demo/services/servicio_recordatorios.dart';
@@ -289,6 +293,7 @@ final Capacidades capacidades = Capacidades(
   tareasSegundoPlano: _tareasListas,
   camara: _camaraLista,
   audioEnSegundoPlano: _audioEnSegundoPlano,
+  notificacionesPush: _pushListo,
 );
 const Politicas politicas = Politicas();
 
@@ -342,8 +347,11 @@ Future<void> inicializarNotificaciones() async {
   }
 }
 
-/// Toques de las notificaciones (payload) y la que abrió la app.
-FuenteToques get fuenteToques => _notificacionesLocal;
+/// Toques de las notificaciones (payload) y la que abrió la app: las
+/// locales y, si el push quedó listo, también las push.
+FuenteToques get fuenteToques => _pushListo
+    ? FuenteToquesCombinada([_notificacionesLocal, _push])
+    : _notificacionesLocal;
 
 /// Si el plugin de notificaciones quedó listo (para atender los toques).
 bool get notificacionesListas => _notificacionesListas;
@@ -481,6 +489,49 @@ Future<void> inicializarAudio() async {
     _audioEnSegundoPlano = true;
   } catch (e) {
     debugPrint('Sin audio real (el reproductor sigue sin sonido): $e');
+  }
+}
+
+// --- Notificaciones push (Firebase Cloud Messaging) ---
+// Ver docs/PUSH.md. Sin Firebase, sin el plugin de notificaciones o fuera de
+// Android, no se activa y la app sigue con las notificaciones locales.
+final FuentePushFirebase _push = FuentePushFirebase();
+bool _pushListo = false;
+
+/// Activa el push: registra el dispositivo según la sesión y la preferencia
+/// de notificaciones, y muestra los mensajes que llegan con la app abierta.
+/// Va en main() después de las notificaciones y de workmanager (usa
+/// [configuracionViewModel]) y antes de lo que consulta [capacidades].
+/// Nunca lanza.
+Future<void> inicializarPush() async {
+  if (_pushListo ||
+      !firebaseInicializado ||
+      !_notificacionesListas ||
+      !Capacidades.plataformaConPush) {
+    return;
+  }
+  try {
+    await _notificacionesLocal.crearCanalesPush();
+    bool activo() => configuracionViewModel.notificaciones;
+    final registro = RegistroDispositivo(
+      push: _push,
+      repositorio: RepositorioDispositivosFirestore(fuente: fuenteFirestore),
+      uid: _uidSesionValida,
+      artistaId: _artistaSesionId,
+      activo: activo,
+      cambios: Listenable.merge([authViewModel, configuracionViewModel]),
+      plataforma: 'android',
+      reloj: reloj,
+    );
+    AtencionMensajesPush(
+      push: _push,
+      activo: activo,
+      mostrar: _notificacionesLocal.mostrarAvisoPush,
+    ).iniciar();
+    _pushListo = true;
+    unawaited(registro.iniciar());
+  } catch (e) {
+    debugPrint('Push no disponible: $e');
   }
 }
 

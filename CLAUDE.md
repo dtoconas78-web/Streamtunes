@@ -101,6 +101,11 @@ python3 tool/generar_audios_demo.py  # audios de demo de assets/audio/
   (`services/tareas_segundo_plano_workmanager.dart`) corre en otro isolate,
   incluso con la app cerrada. No puede usar nada de `inyeccion.dart`:
   inicializa ahí mismo Firebase, preferencias y notificaciones.
+- **Push** (`services/push/`, `docs/PUSH.md`). Solo Android y con
+  Firebase. `RegistroDispositivo` guarda el FID en `dispositivos/{fid}` según
+  la sesión y la preferencia de notificaciones, y lo da de baja al cerrar
+  sesión. Las reglas de esa colección están en `firestore.rules` (versionado,
+  pero se publica a mano).
 - **Pantalla inicial por rol** (`MiApp` en `main.dart`): sin sesión,
   `LoginScreen`; invitado, `ExplorarScreen`; artista, `PerfilArtistaScreen`;
   oyente, `OyenteShell`.

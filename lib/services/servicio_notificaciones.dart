@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:streamtunes_demo/models/concierto.dart';
+import 'package:streamtunes_demo/services/push/fuente_push.dart';
 import 'package:streamtunes_demo/services/servicio_recordatorios.dart';
 import 'package:streamtunes_demo/services/toques_notificaciones.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
@@ -50,6 +51,10 @@ class ServicioNotificacionesLocal
   // Donaciones: ids rotativos 3..99 para que varias seguidas no se pisen.
   static const int _idDonacionBase = 3;
   int _contadorDonaciones = 0;
+  // Push con la app abierta: ids rotativos 100..999 (los recordatorios usan
+  // desde 1000).
+  static const int _idPushBase = 100;
+  int _contadorPush = 0;
   static const String _canalId = 'reproduccion_segundo_plano';
   bool _inicializado = false;
 
@@ -90,6 +95,19 @@ class ServicioNotificacionesLocal
         'donaciones_recibidas',
         'Donaciones recibidas',
         channelDescription: 'Aviso al artista cuando un fan le dona',
+        importance: Importance.high,
+        priority: Priority.high,
+      );
+
+  /// Canal por defecto de los push que no dicen otro (meta-data
+  /// `default_notification_channel_id` en AndroidManifest.xml).
+  static const String canalAvisosPush = 'avisos_push';
+
+  static const AndroidNotificationDetails _canalPush =
+      AndroidNotificationDetails(
+        canalAvisosPush,
+        'Avisos de StreamTunes',
+        channelDescription: 'Avisos que manda StreamTunes',
         importance: Importance.high,
         priority: Priority.high,
       );
@@ -209,6 +227,45 @@ class ServicioNotificacionesLocal
       body: texto.cuerpo,
       notificationDetails: const NotificationDetails(android: _canalDonaciones),
       payload: DestinoAviso.ventas.payload,
+    );
+  }
+
+  // ---- Push (Firebase Cloud Messaging) ----
+
+  /// Crea los canales a los que el servidor manda push. Con la app cerrada
+  /// el sistema muestra el push en el canal que diga el mensaje, y ese canal
+  /// tiene que existir: si no, Android usa uno genérico.
+  Future<void> crearCanalesPush() async {
+    await inicializar();
+    final android = _android;
+    if (android == null) return;
+    for (final canal in const [_canalPush, _canalDonaciones, _canalNovedades]) {
+      await android.createNotificationChannel(
+        AndroidNotificationChannel(
+          canal.channelId,
+          canal.channelName,
+          description: canal.channelDescription,
+          importance: canal.importance,
+        ),
+      );
+    }
+  }
+
+  /// Muestra un push que llegó con la app abierta (en Android el sistema no
+  /// lo muestra). Va al canal de su tipo y el toque lleva a su destino.
+  Future<void> mostrarAvisoPush(MensajePush mensaje) async {
+    await inicializar();
+    final canal = switch (mensaje.destino) {
+      DestinoAviso.ventas => _canalDonaciones,
+      DestinoAviso.comprarEntrada => _canalNovedades,
+      _ => _canalPush,
+    };
+    await _plugin.show(
+      id: _idPushBase + (_contadorPush++ % 900),
+      title: mensaje.titulo,
+      body: mensaje.cuerpo,
+      notificationDetails: NotificationDetails(android: canal),
+      payload: mensaje.destino?.payload,
     );
   }
 }
