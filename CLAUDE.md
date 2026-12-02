@@ -1,8 +1,12 @@
-# StreamTunes: guía para Claude
+# CLAUDE.md
 
-App Flutter (MVVM) de música para artistas independientes. La arquitectura,
-las convenciones de código y la organización de los tests están en
-`README.md`; no se repiten acá. Firebase: `docs/FIREBASE.md`. Publicación:
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# StreamTunes
+
+App Flutter (MVVM) de música para artistas independientes. Las capas, las
+convenciones de código y la organización de los tests están en `README.md`;
+no se repiten acá. Firebase: `docs/FIREBASE.md`. Publicación:
 `docs/PUBLICACION.md`.
 
 ## Reglas que no se rompen
@@ -24,6 +28,23 @@ las convenciones de código y la organización de los tests están en
   lo pidan. Antes de borrar uno, revisá qué lo referencia (por ejemplo, una
   canción en `albumes.cancionIds` y en `metricas/{cancionId}`).
 
+## Comandos
+
+```sh
+flutter pub get
+flutter run                          # Android/iOS/web: con Firebase
+flutter run -d linux                 # sin Firebase: modo demo (ver Arquitectura)
+
+flutter test                                     # todos
+flutter test test/entradas_viewmodel_test.dart   # un archivo
+flutter test test/estados_carga_test.dart --plain-name "sin red"   # por nombre
+flutter test integration_test -d <id>            # en emulador o teléfono
+
+flutter build apk --release          # firma: docs/PUBLICACION.md
+python3 tool/generar_iconos.py       # íconos desde el logo (Pillow)
+python3 tool/generar_audios_demo.py  # audios de demo de assets/audio/
+```
+
 ## Flujo de trabajo
 
 1. Rama nueva desde `main` (`feat/`, `fix/`, `test/`, `chore/`). Nunca
@@ -41,14 +62,56 @@ las convenciones de código y la organización de los tests están en
 5. Preguntar antes de hacer push y abrir el PR, y otra vez antes del merge.
    El merge se hace con `gh pr merge <N> --merge --delete-branch`.
 
+## Arquitectura: lo que cruza archivos
+
+- **Dos modos según `firebaseInicializado`** (`services/firebase_inicial.dart`).
+  Si Firebase arranca, los repositorios son `*Firestore` y el auth es real. Si
+  no (tests, Linux/Windows, sin configurar), todo queda en memoria con la
+  semilla de `data/services/datos_ejemplo.dart` y el auth es simulado. Los
+  tests siempre corren en el segundo modo y nunca tocan Firebase.
+- **`lib/inyeccion.dart` es el único lugar que elige implementaciones.** Son
+  globales top-level, y por eso lazy: se crean en el primer acceso. El orden de
+  los `inicializar*()` en `main()` importa. Por ejemplo, `capacidades` se
+  evalúa después de inicializar notificaciones, workmanager, cámara y audio.
+  En los tests `main()` no corre y todas las `Capacidades` quedan en `false`.
+- **Los repositorios de Firestore no usan `cloud_firestore` directo.** Pasan
+  por la abstracción `FuenteFirestore` (`data/fuente_firestore.dart`), y los
+  tests la reemplazan por dobles (p. ej. `_FuenteControlada` en
+  `test/estados_carga_test.dart`). Las escrituras que fallan se anuncian en
+  `ErroresDeGuardado` y la vista las muestra con `AvisosDeGuardado`
+  (`main.dart`).
+- **Datos por usuario.** Playlists (SQLite), seguidos y "me gusta"
+  (`SharedPreferencesAsync`), ciudad y foto de perfil se vinculan al usuario
+  con sesión mediante `_vincularAlUsuario` en `inyeccion.dart`. Como invitado
+  o sin sesión quedan vacíos y no se guarda nada. El id del invitado
+  (`invitado_N`) es local: nunca es un uid de Firebase. Por eso
+  `_uidSesionValida()`, que los repositorios reciben como `uidActual`,
+  devuelve `null` para el invitado.
+- **Reproducción.** `ControladorReproduccion`
+  (`viewmodels/reproductor_viewmodel.dart`) es la fuente de verdad: cola,
+  modos, posición y conteo de 30 s. `services/audio/sincronizador_audio.dart`
+  hace que el motor (`just_audio` + `audio_service`) lo siga, y le devuelve las
+  órdenes de la notificación y los auriculares. Sin audio (tests), la app
+  funciona igual, sin sonido.
+- **Métricas.** Una reproducción contada va a una cola SQLite local y
+  `RegistroReproducciones` (`services/sincronizacion_metricas.dart`) la sube a
+  `metricas/{cancionId}` con `FieldValue.increment`. Se sube al arrancar, al
+  iniciar sesión, al ir a segundo plano y desde workmanager.
+- **Segundo plano.** `callbackDispatcher`
+  (`services/tareas_segundo_plano_workmanager.dart`) corre en otro isolate,
+  incluso con la app cerrada. No puede usar nada de `inyeccion.dart`:
+  inicializa ahí mismo Firebase, preferencias y notificaciones.
+- **Pantalla inicial por rol** (`MiApp` en `main.dart`): sin sesión,
+  `LoginScreen`; invitado, `ExplorarScreen`; artista, `PerfilArtistaScreen`;
+  oyente, `OyenteShell`.
+
 ## CI
 
 `.github/workflows/ci.yml` corre la validación del paso 3 en cada PR a `main`
 y en cada push a `main`. Flutter está fijado en 3.47.2. Si el equipo
 actualiza Flutter, cambiá la versión ahí también.
 
-`integration_test/` no corre en CI: necesita un dispositivo o emulador
-(`flutter test integration_test -d <id>`).
+`integration_test/` no corre en CI: necesita un dispositivo o emulador.
 
 ## Tests: lo que no es obvio
 
@@ -72,6 +135,8 @@ actualiza Flutter, cambiá la versión ahí también.
 - Los tests que arrancan `MiApp` usan los singletons de `lib/inyeccion.dart`.
   Limpiá el estado en `setUp` (por ejemplo, `authViewModel.logout()`) y
   llamá `reproductor.detener()` al final para no dejar timers pendientes.
+- Persistencia en tests: SQLite en memoria con `sqflite_common_ffi` e
+  `InMemorySharedPreferencesAsync` (`test/dobles_persistencia.dart`).
 - Si `flutter analyze` dice que no existe `package:integration_test`, el
   `pubspec.lock` quedó desincronizado al cambiar de rama. Se arregla con
   `git checkout -- pubspec.lock && flutter pub get`.
