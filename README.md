@@ -173,7 +173,7 @@ lib/
   dart analyze
   flutter test
   ```
-  Actualmente: analyze sin issues y **251 tests aprobados**.
+  El CI (`.github/workflows/ci.yml`) corre lo mismo en cada PR a `main`.
 - **Convenciones para agregar pruebas:**
   - Las aserciones de los tests existentes se preservan; modificarlas solo se justifica
     por un cambio funcional real.
