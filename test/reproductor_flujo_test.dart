@@ -14,6 +14,15 @@ void main() {
   testWidgets('reproducir una canción y abrir el reproductor grande no falla', (
     tester,
   ) async {
+    // Tamaño de teléfono: en la pantalla de prueba por defecto (800x600) los
+    // controles del reproductor grande quedan fuera y los tap no tocan nada.
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
     await tester.pumpWidget(const MiApp());
     await tester.pump();
 
@@ -41,11 +50,16 @@ void main() {
     expect(find.byType(ReproductorScreen), findsOneWidget);
     expect(find.text('Reproduciendo'), findsOneWidget);
 
-    // Controles dentro del reproductor grande.
+    // Controles dentro del reproductor grande: siguiente y anterior cambian
+    // la canción (al principio, "anterior" vuelve a la de antes y no al
+    // inicio de la misma).
+    final primera = reproductor.indiceActual;
     await tester.tap(find.byIcon(Icons.skip_next));
     await tester.pump();
+    expect(reproductor.indiceActual, isNot(primera));
     await tester.tap(find.byIcon(Icons.skip_previous));
     await tester.pump();
+    expect(reproductor.indiceActual, primera);
 
     // Cerrar el reproductor grande: vuelve el mini-player.
     await tester.tap(find.byIcon(Icons.keyboard_arrow_down));
