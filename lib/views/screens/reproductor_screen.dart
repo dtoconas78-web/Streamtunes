@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/animaciones.dart';
@@ -94,9 +95,9 @@ class ReproductorScreen extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               perfil.nombre,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
-                                color: Colors.grey,
+                                color: context.colores.textoSecundario,
                               ),
                             ),
                           ],
@@ -130,7 +131,7 @@ class ReproductorScreen extends StatelessWidget {
                   SliderTheme(
                     data: SliderTheme.of(context).copyWith(
                       activeTrackColor: colorAcento,
-                      inactiveTrackColor: colorTarjeta,
+                      inactiveTrackColor: context.colores.tarjeta,
                       thumbColor: colorAcento,
                       overlayColor: colorAcento.withValues(alpha: 0.2),
                       trackHeight: 4,
@@ -149,16 +150,16 @@ class ReproductorScreen extends StatelessWidget {
                       children: [
                         Text(
                           formatoTiempo(posicion),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: context.colores.textoSecundario,
                           ),
                         ),
                         Text(
                           formatoTiempo(total),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: context.colores.textoSecundario,
                           ),
                         ),
                       ],
@@ -210,7 +211,7 @@ class ReproductorScreen extends StatelessWidget {
                         icon: Icon(reproductor.modo.icono),
                         color: reproductor.modo != ModoReproduccion.enOrden
                             ? colorAcento
-                            : Colors.grey,
+                            : context.colores.textoSecundario,
                         tooltip: 'Modo: ${reproductor.modo.etiqueta}',
                         onPressed: reproductor.alternarModo,
                       ),

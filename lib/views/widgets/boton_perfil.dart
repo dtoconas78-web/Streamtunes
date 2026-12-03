@@ -3,6 +3,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 
 // Círculo con la inicial del perfil en la barra superior. Al tocarlo abre
 // un desplegable debajo con: Perfil, Configuración y Cerrar sesión.
@@ -16,7 +17,7 @@ class BotonPerfil extends StatelessWidget {
         ? '?'
         : nombre.trim()[0].toUpperCase();
     return PopupMenuButton<String>(
-      color: colorTarjeta,
+      color: context.colores.tarjeta,
       offset: const Offset(0, 8),
       tooltip: 'Cuenta',
       // El hijo del PopupMenuButton es el botón que abre el menú.

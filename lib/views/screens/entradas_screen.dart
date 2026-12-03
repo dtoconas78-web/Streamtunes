@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/views/widgets/boton_perfil.dart';
@@ -31,27 +32,29 @@ class EntradasScreen extends StatelessWidget {
             builder: (context) {
               final lista = entradasViewModel.entradasPorFecha;
               if (lista.isEmpty) {
-                return const Center(
+                return Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.confirmation_number,
                         size: 64,
-                        color: Colors.grey,
+                        color: context.colores.textoSecundario,
                       ),
-                      SizedBox(height: 12),
-                      Text(
+                      const SizedBox(height: 12),
+                      const Text(
                         'Todavía no tenés entradas',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         'Comprá una desde Comprar entrada',
-                        style: TextStyle(color: Colors.grey),
+                        style: TextStyle(
+                          color: context.colores.textoSecundario,
+                        ),
                       ),
                     ],
                   ),
@@ -102,8 +105,8 @@ class EntradasScreen extends StatelessWidget {
                         children: [
                           Text(
                             '${entrada.lugar}\n${formatearFecha(entrada.fecha)}\n$faltan',
-                            style: const TextStyle(
-                              color: Colors.grey,
+                            style: TextStyle(
+                              color: context.colores.textoSecundario,
                               fontSize: 12,
                             ),
                           ),
@@ -114,13 +117,13 @@ class EntradasScreen extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: colorFondo,
+                              color: context.colores.fondo,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
                               codigo,
-                              style: const TextStyle(
-                                color: Colors.white70,
+                              style: TextStyle(
+                                color: context.colores.textoSecundario,
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 1,
@@ -144,8 +147,8 @@ class EntradasScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             formatearPrecio(entrada.precio * entrada.cantidad),
-                            style: const TextStyle(
-                              color: Colors.grey,
+                            style: TextStyle(
+                              color: context.colores.textoSecundario,
                               fontSize: 12,
                             ),
                           ),

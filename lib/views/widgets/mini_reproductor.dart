@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/views/widgets/animaciones.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
 
@@ -28,7 +29,7 @@ class MiniReproductor extends StatelessWidget {
             : reproductor.posicion / reproductor.total;
 
         return Material(
-          color: colorTarjeta,
+          color: context.colores.tarjeta,
           child: SafeArea(
             top: false,
             child: Column(
@@ -38,7 +39,7 @@ class MiniReproductor extends StatelessWidget {
                 BarraProgresoAnimada(
                   valor: progreso,
                   minHeight: 2,
-                  backgroundColor: colorFondo,
+                  backgroundColor: context.colores.fondo,
                   color: colorAcento,
                 ),
                 InkWell(
@@ -68,9 +69,9 @@ class MiniReproductor extends StatelessWidget {
                               ),
                               Text(
                                 perfil.nombre,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey,
+                                  color: context.colores.textoSecundario,
                                 ),
                               ),
                             ],

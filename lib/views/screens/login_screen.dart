@@ -3,6 +3,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/usuario.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/errores_auth.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_google.dart';
@@ -71,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: colorFondo,
+      backgroundColor: context.colores.fondo,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -83,19 +84,22 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   const Icon(Icons.music_note, size: 80, color: colorAcento),
                   const SizedBox(height: 24),
-                  const Text(
+                  Text(
                     'StreamTunes',
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: context.colores.texto,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Música gratis. Apoyo directo al artista.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: context.colores.textoSecundario,
+                    ),
                   ),
                   const SizedBox(height: 32),
                   if (authViewModel.cargando)
@@ -109,17 +113,27 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: _ingresarConGoogle,
                     ),
                     const SizedBox(height: 16),
-                    const Row(
+                    Row(
                       children: [
-                        Expanded(child: Divider(color: Colors.grey)),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            'o',
-                            style: TextStyle(color: Colors.grey),
+                        Expanded(
+                          child: Divider(
+                            color: context.colores.textoSecundario,
                           ),
                         ),
-                        Expanded(child: Divider(color: Colors.grey)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            'o',
+                            style: TextStyle(
+                              color: context.colores.textoSecundario,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Divider(
+                            color: context.colores.textoSecundario,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -152,24 +166,31 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 16),
                     TextButton(
                       onPressed: _entrarComoInvitado,
-                      child: const Text(
+                      child: Text(
                         'Entrar como invitado',
-                        style: TextStyle(color: Colors.grey),
+                        style: TextStyle(
+                          color: context.colores.textoSecundario,
+                        ),
                       ),
                     ),
-                    const Text(
+                    Text(
                       'Como invitado solo podés escuchar gratis.',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.colores.textoSecundario,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     TextButton(
                       onPressed: () => irA(context, Rutas.registro),
                       child: RichText(
-                        text: const TextSpan(
+                        text: TextSpan(
                           text: '¿No tenés cuenta? ',
-                          style: TextStyle(color: Colors.grey),
+                          style: TextStyle(
+                            color: context.colores.textoSecundario,
+                          ),
                           children: [
-                            TextSpan(
+                            const TextSpan(
                               text: 'Crear cuenta gratis',
                               style: TextStyle(
                                 color: colorAcento,

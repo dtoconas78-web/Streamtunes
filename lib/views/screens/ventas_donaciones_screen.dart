@@ -5,6 +5,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/movimiento.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/comision.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/viewmodels/ventas_viewmodel.dart';
@@ -80,8 +81,8 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
                         'en entradas · comisión StreamTunes '
                         '($porcentajeComision): '
                         '-${formatearPrecio(ventasViewModel.totalComisiones)}',
-                        style: const TextStyle(
-                          color: Colors.grey,
+                        style: TextStyle(
+                          color: context.colores.textoSecundario,
                           fontSize: 12,
                         ),
                       ),
@@ -103,8 +104,8 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
                             labelStyle: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: _filtro == filtro
-                                  ? Colors.black
-                                  : Colors.white,
+                                  ? context.colores.sobreAcento
+                                  : context.colores.texto,
                             ),
                             onSelected: (_) => setState(() => _filtro = filtro),
                           ),
@@ -143,8 +144,8 @@ class _VentasDonacionesScreenState extends State<VentasDonacionesScreen> {
                               '${m.tipo.etiqueta} · ${formatearFecha(m.fecha)}'
                               '${m.tipo == TipoMovimiento.donacion ? (m.esAnonima ? ' · anónima' : ' · de ${m.donante}') : ''}'
                               '${m.comision > 0 ? ' · comisión -${formatearPrecio(m.comision)}' : ''}',
-                              style: const TextStyle(
-                                color: Colors.grey,
+                              style: TextStyle(
+                                color: context.colores.textoSecundario,
                                 fontSize: 12,
                               ),
                             ),
@@ -204,7 +205,10 @@ class _TarjetaTotal extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               titulo,
-              style: const TextStyle(color: Colors.grey, fontSize: 12),
+              style: TextStyle(
+                color: context.colores.textoSecundario,
+                fontSize: 12,
+              ),
             ),
             const SizedBox(height: 2),
             Text(

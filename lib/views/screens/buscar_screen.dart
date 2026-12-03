@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
 import 'package:streamtunes_demo/views/widgets/boton_perfil.dart';
 import 'package:streamtunes_demo/views/widgets/contenido_con_carga.dart';
@@ -36,9 +37,12 @@ class _BuscarScreenState extends State<BuscarScreen> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'Canciones, álbumes...',
-                prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                prefixIcon: Icon(
+                  Icons.search,
+                  color: context.colores.textoSecundario,
+                ),
                 filled: true,
-                fillColor: colorTarjeta,
+                fillColor: context.colores.tarjeta,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -62,10 +66,12 @@ class _BuscarScreenState extends State<BuscarScreen> {
                     final canciones = catalogo.buscarCanciones(_busqueda);
                     final albumes = catalogo.buscarAlbumes(_busqueda);
                     if (canciones.isEmpty && albumes.isEmpty) {
-                      return const Center(
+                      return Center(
                         child: Text(
                           'Sin resultados',
-                          style: TextStyle(color: Colors.grey),
+                          style: TextStyle(
+                            color: context.colores.textoSecundario,
+                          ),
                         ),
                       );
                     }
@@ -95,14 +101,14 @@ class _BuscarScreenState extends State<BuscarScreen> {
                               title: Text(album.titulo),
                               subtitle: Text(
                                 '${album.cancionIds.length} canciones · ${album.anio}',
-                                style: const TextStyle(
-                                  color: Colors.grey,
+                                style: TextStyle(
+                                  color: context.colores.textoSecundario,
                                   fontSize: 12,
                                 ),
                               ),
-                              trailing: const Icon(
+                              trailing: Icon(
                                 Icons.chevron_right,
-                                color: Colors.grey,
+                                color: context.colores.textoSecundario,
                               ),
                               onTap: () =>
                                   irA(context, Rutas.album, argumentos: album),
@@ -130,7 +136,9 @@ class _BuscarScreenState extends State<BuscarScreen> {
                               title: Text(cancion.titulo),
                               subtitle: Text(
                                 formatoTiempo(cancion.duracionSegundos),
-                                style: const TextStyle(color: Colors.grey),
+                                style: TextStyle(
+                                  color: context.colores.textoSecundario,
+                                ),
                               ),
                               trailing: const Icon(
                                 Icons.play_circle,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/modo_reproduccion_ui.dart';
@@ -22,8 +23,12 @@ class BotonModoReproduccion extends StatelessWidget {
         final activo = modo != ModoReproduccion.enOrden;
         return OutlinedButton(
           style: OutlinedButton.styleFrom(
-            foregroundColor: activo ? colorAcento : Colors.grey,
-            side: BorderSide(color: activo ? colorAcento : Colors.grey),
+            foregroundColor: activo
+                ? colorAcento
+                : context.colores.textoSecundario,
+            side: BorderSide(
+              color: activo ? colorAcento : context.colores.textoSecundario,
+            ),
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
             shape: const StadiumBorder(),
           ),

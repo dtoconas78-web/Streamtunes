@@ -18,6 +18,7 @@ class ConfiguracionViewModel extends ChangeNotifier {
     // Las notificaciones parten de lo guardado (desactivadas por defecto:
     // son opt-in, el usuario las activa y concede el permiso).
     _notificaciones = _repositorio.notificaciones;
+    _tema = _repositorio.tema;
   }
 
   final RepositorioConfiguracion _repositorio;
@@ -25,6 +26,7 @@ class ConfiguracionViewModel extends ChangeNotifier {
   final ServicioTareasSegundoPlano _tareas;
 
   bool _notificaciones = false;
+  PreferenciaTema _tema = PreferenciaTema.sistema;
   bool _reproduccionAutomatica = true;
   bool _modoAleatorioPorDefecto = false;
 
@@ -35,6 +37,10 @@ class ConfiguracionViewModel extends ChangeNotifier {
 
   // Getters de solo lectura: los cambios pasan por los métodos, que notifican.
   bool get notificaciones => _notificaciones;
+
+  /// Tema elegido (por defecto, el del sistema). La app lo aplica al
+  /// instante: MiApp escucha este ViewModel.
+  PreferenciaTema get tema => _tema;
   bool get reproduccionAutomatica => _reproduccionAutomatica;
   bool get modoAleatorioPorDefecto => _modoAleatorioPorDefecto;
   bool get cargando => _cargando;
@@ -79,6 +85,14 @@ class ConfiguracionViewModel extends ChangeNotifier {
       _cargando = false;
       notifyListeners();
     }
+  }
+
+  /// Cambia el tema y lo guarda en el celular.
+  Future<void> cambiarTema(PreferenciaTema tema) async {
+    if (_tema == tema) return;
+    _tema = tema;
+    notifyListeners();
+    await _repositorio.guardarTema(tema);
   }
 
   void cambiarReproduccionAutomatica(bool v) {

@@ -5,6 +5,7 @@ import 'package:streamtunes_demo/inyeccion.dart' as inyeccion;
 import 'package:streamtunes_demo/plataforma/plataforma.dart';
 import 'package:streamtunes_demo/services/fuente_de_fotos.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 
@@ -51,7 +52,10 @@ Future<void> cambiarFoto(
           ),
           if (permitirQuitar && vm.tieneFoto)
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: Colors.grey),
+              leading: Icon(
+                Icons.delete_outline,
+                color: context.colores.textoSecundario,
+              ),
               title: const Text('Quitar foto'),
               onTap: () => Navigator.pop(hoja, _OpcionFoto.quitar),
             ),
@@ -90,7 +94,7 @@ class AvatarFoto extends StatelessWidget {
     final r = ruta;
     return CircleAvatar(
       radius: radio,
-      backgroundColor: colorTarjeta,
+      backgroundColor: context.colores.tarjeta,
       foregroundImage: r == null ? null : FileImage(File(r)),
       // Si la imagen no se puede leer, queda el ícono de fondo.
       onForegroundImageError: r == null ? null : (_, _) {},

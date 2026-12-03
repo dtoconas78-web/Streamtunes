@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/album.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
 import 'package:streamtunes_demo/views/widgets/animaciones.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
@@ -31,7 +32,7 @@ class AlbumScreen extends StatelessWidget {
               return IconButton(
                 icon: IconoAnimado(
                   sigo ? Icons.favorite : Icons.favorite_border,
-                  color: sigo ? colorAcento : Colors.grey,
+                  color: sigo ? colorAcento : context.colores.textoSecundario,
                 ),
                 tooltip: sigo ? 'Dejar de seguir álbum' : 'Seguir álbum',
                 onPressed: () {
@@ -78,13 +79,19 @@ class AlbumScreen extends StatelessWidget {
               Text(
                 perfil.nombre,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: context.colores.textoSecundario,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 '${album.anio}, ${album.cancionIds.length} canciones',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: context.colores.textoSecundario,
+                ),
               ),
               const SizedBox(height: 16),
               // Reproducir el álbum completo como cola + modo de reproducción
@@ -157,14 +164,16 @@ class _FilaCancionAlbum extends StatelessWidget {
         child: Center(
           child: Text(
             '$numero',
-            style: TextStyle(color: sonando ? colorAcento : Colors.grey),
+            style: TextStyle(
+              color: sonando ? colorAcento : context.colores.textoSecundario,
+            ),
           ),
         ),
       ),
       title: Text(
         cancion.titulo,
         style: TextStyle(
-          color: sonando ? colorAcento : Colors.white,
+          color: sonando ? colorAcento : context.colores.texto,
           fontWeight: sonando ? FontWeight.bold : FontWeight.normal,
         ),
       ),
@@ -172,7 +181,7 @@ class _FilaCancionAlbum extends StatelessWidget {
           ? const Icon(Icons.graphic_eq, color: colorAcento)
           : Text(
               formatoTiempo(cancion.duracionSegundos),
-              style: const TextStyle(color: Colors.grey),
+              style: TextStyle(color: context.colores.textoSecundario),
             ),
       // Reproduce el álbum desde esta canción (cola del álbum).
       onTap: onTap,

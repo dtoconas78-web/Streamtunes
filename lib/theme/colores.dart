@@ -7,6 +7,8 @@ const Color colorTarjeta = Color(0xFF262626);
 const Color colorAcento = Color(0xFFFF5500);
 // Degradado del banner del perfil del artista.
 const Color colorAcentoOscuro = Color(0xFF8A2C00);
+// Fondo de la insignia "Agotado" (con texto negro): igual en los dos temas.
+const Color colorAgotado = Color(0xFF9E9E9E);
 // Color de la insignia de verificado.
 const Color colorVerificado = Color(0xFF00BFA5);
 

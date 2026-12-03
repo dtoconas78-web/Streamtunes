@@ -63,6 +63,15 @@ class MiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // El tema (claro, oscuro o el del sistema) se elige en Configuración y
+    // se aplica al instante.
+    return ListenableBuilder(
+      listenable: configuracionViewModel,
+      builder: (context, _) => _app(modoDeTema(configuracionViewModel.tema)),
+    );
+  }
+
+  Widget _app(ThemeMode modo) {
     return MaterialApp(
       navigatorKey: navegadorKey,
       navigatorObservers: [ObservadorReproductor()],
@@ -115,7 +124,9 @@ class MiApp extends StatelessWidget {
           },
         );
       },
-      theme: temaApp,
+      theme: temaClaro,
+      darkTheme: temaOscuro,
+      themeMode: modo,
       home: ListenableBuilder(
         listenable: authViewModel,
         builder: (context, _) {

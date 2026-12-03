@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/boton_perfil.dart';
 import 'package:streamtunes_demo/views/widgets/contenido_con_carga.dart';
@@ -64,11 +65,13 @@ class DonarScreen extends StatelessWidget {
                     ),
                   ),
                   if (seguidos.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
                         'Todavía no seguís a ningún artista. Seguí a uno abajo para poder donarle.',
-                        style: TextStyle(color: Colors.grey),
+                        style: TextStyle(
+                          color: context.colores.textoSecundario,
+                        ),
                       ),
                     )
                   else ...[
@@ -91,9 +94,12 @@ class DonarScreen extends StatelessWidget {
                             artista.nombre,
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          subtitle: const Text(
+                          subtitle: Text(
                             'Lo seguís · 100% va directo',
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
+                            style: TextStyle(
+                              color: context.colores.textoSecundario,
+                              fontSize: 12,
+                            ),
                           ),
                           trailing: const Icon(
                             Icons.volunteer_activism,
@@ -116,14 +122,17 @@ class DonarScreen extends StatelessWidget {
                     for (final artista in noSeguidos)
                       Tarjeta(
                         child: ListTile(
-                          leading: const PortadaCuadrada(
-                            color: colorTarjeta,
+                          leading: PortadaCuadrada(
+                            color: context.colores.tarjeta,
                             icono: Icons.person_outline,
                           ),
                           title: Text(artista.nombre),
-                          subtitle: const Text(
+                          subtitle: Text(
                             'No lo seguís: seguílo para poder donarle',
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
+                            style: TextStyle(
+                              color: context.colores.textoSecundario,
+                              fontSize: 12,
+                            ),
                           ),
                           trailing: OutlinedButton(
                             style: OutlinedButton.styleFrom(

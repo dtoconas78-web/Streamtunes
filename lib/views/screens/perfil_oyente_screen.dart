@@ -3,6 +3,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/usuario.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
 
@@ -59,7 +60,7 @@ class PerfilOyenteScreen extends StatelessWidget {
               Text(
                 usuario?.email ?? '',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.grey),
+                style: TextStyle(color: context.colores.textoSecundario),
               ),
               const SizedBox(height: 6),
               Center(
@@ -71,7 +72,7 @@ class PerfilOyenteScreen extends StatelessWidget {
                         ? 'Oyente'
                         : 'Invitado',
                   ),
-                  backgroundColor: colorTarjeta,
+                  backgroundColor: context.colores.tarjeta,
                   labelStyle: const TextStyle(color: colorAcento),
                 ),
               ),
@@ -86,7 +87,10 @@ class PerfilOyenteScreen extends StatelessWidget {
                       perfilOyenteViewModel.ciudad.isEmpty
                           ? 'Sin declarar · ayudá a los artistas a saber dónde los escuchan'
                           : '${perfilOyenteViewModel.ciudad} · la ven los artistas en sus estadísticas (sin tu nombre)',
-                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(
+                        color: context.colores.textoSecundario,
+                        fontSize: 12,
+                      ),
                     ),
                     trailing: const Icon(Icons.edit, size: 18),
                     onTap: () => _editarCiudad(context),

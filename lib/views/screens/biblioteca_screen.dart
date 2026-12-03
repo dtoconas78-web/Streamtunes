@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/views/widgets/boton_perfil.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
@@ -69,9 +70,12 @@ class BibliotecaScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             if (playlistsViewModel.playlists.isEmpty)
-              const Text(
+              Text(
                 'Todavía no creaste ninguna playlist. Tocá "Crear playlist" para armar la tuya.',
-                style: TextStyle(color: Colors.grey, fontSize: 13),
+                style: TextStyle(
+                  color: context.colores.textoSecundario,
+                  fontSize: 13,
+                ),
               )
             else
               for (final playlist in playlistsViewModel.playlists)
@@ -85,11 +89,14 @@ class BibliotecaScreen extends StatelessWidget {
                     title: Text(playlist.nombre),
                     subtitle: Text(
                       '${playlist.cantidad} ${playlist.cantidad == 1 ? 'canción' : 'canciones'}',
-                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(
+                        color: context.colores.textoSecundario,
+                        fontSize: 12,
+                      ),
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.chevron_right,
-                      color: Colors.grey,
+                      color: context.colores.textoSecundario,
                     ),
                     onTap: () =>
                         irA(context, Rutas.playlist, argumentos: playlist),
@@ -102,9 +109,12 @@ class BibliotecaScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             if (seguimientoViewModel.seguidos.isEmpty)
-              const Text(
+              Text(
                 'Todavía no seguís a nadie. Seguí a un artista para poder donarle (pantalla Donar).',
-                style: TextStyle(color: Colors.grey, fontSize: 13),
+                style: TextStyle(
+                  color: context.colores.textoSecundario,
+                  fontSize: 13,
+                ),
               )
             else
               for (final artista in seguimientoViewModel.seguidos)
@@ -115,9 +125,12 @@ class BibliotecaScreen extends StatelessWidget {
                       icono: Icons.person,
                     ),
                     title: Text(artista.nombre),
-                    subtitle: const Text(
+                    subtitle: Text(
                       'Le podés donar directo',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(
+                        color: context.colores.textoSecundario,
+                        fontSize: 12,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.volunteer_activism,
@@ -137,9 +150,15 @@ class BibliotecaScreen extends StatelessWidget {
                 title: const Text('Mis entradas'),
                 subtitle: Text(
                   '${entradasViewModel.entradasCompradas.length} comprada(s)',
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(
+                    color: context.colores.textoSecundario,
+                    fontSize: 12,
+                  ),
                 ),
-                trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                trailing: Icon(
+                  Icons.chevron_right,
+                  color: context.colores.textoSecundario,
+                ),
                 onTap: () => irA(context, Rutas.entradas),
               ),
             ),
@@ -151,11 +170,17 @@ class BibliotecaScreen extends StatelessWidget {
                   icono: Icons.volunteer_activism,
                 ),
                 title: const Text('Donar al artista'),
-                subtitle: const Text(
+                subtitle: Text(
                   '100% va directo al artista que seguís',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(
+                    color: context.colores.textoSecundario,
+                    fontSize: 12,
+                  ),
                 ),
-                trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                trailing: Icon(
+                  Icons.chevron_right,
+                  color: context.colores.textoSecundario,
+                ),
                 onTap: () => irA(context, Rutas.donar),
               ),
             ),
@@ -166,9 +191,12 @@ class BibliotecaScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             if (seguimientoViewModel.albumesSeguidos.isEmpty)
-              const Text(
+              Text(
                 'Tocá el corazón en un álbum para seguirlo y verlo acá.',
-                style: TextStyle(color: Colors.grey, fontSize: 13),
+                style: TextStyle(
+                  color: context.colores.textoSecundario,
+                  fontSize: 13,
+                ),
               )
             else
               for (final album in seguimientoViewModel.albumesSeguidos)
@@ -183,7 +211,10 @@ class BibliotecaScreen extends StatelessWidget {
                     title: Text(album.titulo),
                     subtitle: Text(
                       '${album.cancionIds.length} canciones · ${album.anio}',
-                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(
+                        color: context.colores.textoSecundario,
+                        fontSize: 12,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.favorite,
@@ -210,9 +241,15 @@ class BibliotecaScreen extends StatelessWidget {
                   title: Text(album.titulo),
                   subtitle: Text(
                     '${album.cancionIds.length} canciones · ${album.anio}',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    style: TextStyle(
+                      color: context.colores.textoSecundario,
+                      fontSize: 12,
+                    ),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: context.colores.textoSecundario,
+                  ),
                   onTap: () => irA(context, Rutas.album, argumentos: album),
                 ),
               ),
@@ -253,7 +290,7 @@ class _DialogoNuevaPlaylistState extends State<_DialogoNuevaPlaylist> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: colorTarjeta,
+      backgroundColor: context.colores.tarjeta,
       title: const Text('Nueva playlist'),
       content: TextField(
         controller: _controlador,
@@ -266,7 +303,10 @@ class _DialogoNuevaPlaylistState extends State<_DialogoNuevaPlaylist> {
       actions: [
         TextButton(
           onPressed: widget.alCancelar,
-          child: const Text('Cancelar', style: TextStyle(color: Colors.grey)),
+          child: Text(
+            'Cancelar',
+            style: TextStyle(color: context.colores.textoSecundario),
+          ),
         ),
         FilledButton(
           style: FilledButton.styleFrom(

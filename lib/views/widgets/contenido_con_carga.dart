@@ -3,6 +3,7 @@ import 'package:streamtunes_demo/data/carga_remota.dart';
 import 'package:streamtunes_demo/inyeccion.dart' as inyeccion;
 import 'package:streamtunes_demo/plataforma/plataforma.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 
 /// Muestra [child] según el estado de carga de los datos (el estado de un
 /// Future llevado a la pantalla):
@@ -48,7 +49,11 @@ class ContenidoConCarga extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_off, size: 48, color: Colors.grey),
+              Icon(
+                Icons.cloud_off,
+                size: 48,
+                color: context.colores.textoSecundario,
+              ),
               const SizedBox(height: 12),
               Text(
                 mensajeError ?? pols.avisoErrorCarga,

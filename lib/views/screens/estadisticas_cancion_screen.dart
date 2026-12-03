@@ -5,6 +5,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/cancion.dart';
 import 'package:streamtunes_demo/models/metricas_cancion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/viewmodels/metricas_viewmodel.dart';
 import 'package:streamtunes_demo/viewmodels/reproductor_viewmodel.dart';
@@ -175,7 +176,10 @@ class _EncabezadoCancion extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   artista,
-                  style: const TextStyle(fontSize: 13, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: context.colores.textoSecundario,
+                  ),
                 ),
               ],
             ),
@@ -197,9 +201,12 @@ class _TotalReproducciones extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Reproducciones',
-          style: TextStyle(fontSize: 14, color: Colors.grey),
+          style: TextStyle(
+            fontSize: 14,
+            color: context.colores.textoSecundario,
+          ),
         ),
         const SizedBox(height: 4),
         // Cada valor nuevo entra con una transición (ver animaciones.dart).
@@ -245,7 +252,7 @@ class _MetricasDeEjemplo extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 child: LinearProgressIndicator(
                   value: ejemplo.avanceSemanal,
-                  backgroundColor: colorTarjeta,
+                  backgroundColor: context.colores.tarjeta,
                   color: colorAcento,
                   minHeight: 8,
                 ),
@@ -254,7 +261,10 @@ class _MetricasDeEjemplo extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               cancion.tendencia,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              style: TextStyle(
+                fontSize: 12,
+                color: context.colores.textoSecundario,
+              ),
             ),
           ],
         ),
@@ -353,7 +363,10 @@ class _MetricasReales extends StatelessWidget {
         if (ocultas > 0)
           Text(
             'y $ocultas ciudades más',
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
+            style: TextStyle(
+              color: context.colores.textoSecundario,
+              fontSize: 12,
+            ),
           ),
       ],
     );
@@ -424,7 +437,10 @@ class _TarjetaMetrica extends StatelessWidget {
             ),
             Text(
               etiqueta,
-              style: const TextStyle(fontSize: 11, color: Colors.grey),
+              style: TextStyle(
+                fontSize: 11,
+                color: context.colores.textoSecundario,
+              ),
             ),
           ],
         ),

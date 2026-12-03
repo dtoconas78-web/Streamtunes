@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/viewmodels/perfil_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/boton_principal.dart';
 import 'package:streamtunes_demo/views/widgets/estado_verificacion_ui.dart';
@@ -69,24 +70,29 @@ class VerificacionScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Colors.grey.withValues(alpha: 0.4),
+                          color: context.colores.textoSecundario.withValues(
+                            alpha: 0.4,
+                          ),
                         ),
                       ),
                       child: Column(
                         children: [
-                          const Text(
+                          Text(
                             'Solo para pruebas',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: Colors.grey,
+                              color: context.colores.textoSecundario,
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
+                          Text(
                             'Todavía no hay backend: simulá la respuesta del equipo.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.colores.textoSecundario,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           Row(
@@ -186,7 +192,10 @@ class _VistaEstado extends StatelessWidget {
           Text(
             mensaje,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: Colors.grey),
+            style: TextStyle(
+              fontSize: 14,
+              color: context.colores.textoSecundario,
+            ),
           ),
           const SizedBox(height: 24),
           ...hijos,

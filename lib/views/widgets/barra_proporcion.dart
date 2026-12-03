@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 
 /// Fila con etiqueta, cantidad y una barra con la proporción (0..1).
@@ -39,7 +40,10 @@ class BarraProporcion extends StatelessWidget {
               ),
               Text(
                 formatearMiles(cantidad),
-                style: const TextStyle(fontSize: 13, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: context.colores.textoSecundario,
+                ),
               ),
             ],
           ),
@@ -48,7 +52,7 @@ class BarraProporcion extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             child: LinearProgressIndicator(
               value: proporcion,
-              backgroundColor: colorTarjeta,
+              backgroundColor: context.colores.tarjeta,
               color: destacada
                   ? colorAcento
                   : colorAcento.withValues(alpha: 0.5),
