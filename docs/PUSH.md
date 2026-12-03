@@ -6,8 +6,8 @@ controles de música) siguen igual.
 
 | Fase | Qué | Estado |
 |---|---|---|
-| 1 | La app recibe push y registra el dispositivo | Hecha (esta) |
-| 2 | Cloud Functions: aviso de donación al artista | Pendiente: necesita el plan Blaze |
+| 1 | La app recibe push y registra el dispositivo | Hecha |
+| 2 | Cloud Functions: aviso de donación al artista | Código listo y probado en emuladores. Falta publicarla: necesita el plan Blaze |
 | 3 | Conciertos nuevos para quienes siguen al artista (topics) | Pendiente: acordar con el Compañero 2 |
 | 4 | iOS (clave APNs, cuenta de Apple Developer) | Pendiente |
 | 5 | Limpieza de avisos duplicados y prueba en el teléfono | Pendiente |
@@ -60,6 +60,58 @@ await getMessaging().send({
   `avisos_push`.
 - Cuando FCM responde `messaging/installation-id-not-registered`, el
   dispositivo se dio de baja: hay que borrar su documento.
+
+## Fase 2: aviso de donación (`functions/`)
+
+`avisarDonacion` (`functions/index.js`) se dispara cuando se crea un
+documento en `movimientos`. Si es una donación (`tipo: 'donacion'`) con
+`artistaId` y un monto válido, busca en `dispositivos` los de ese
+`artistaId` y les manda el push del contrato de arriba, con el mismo texto
+que el aviso local ("Pedro te donó $1.500"). Si FCM dice que un FID está
+dado de baja, borra su documento. Las ventas y los documentos viejos sin
+`artistaId` se ignoran.
+
+La lógica sin Firebase está en `functions/aviso.js`, con tests en
+`functions/test/`. Si cambia el texto de `textoDonacionRecibida` o
+`formatearPrecio` en la app, hay que cambiarlo también ahí.
+
+### Probarla sin publicar nada
+
+```sh
+cd functions && npm install && npm test   # lógica (también corre en el CI)
+
+# La función entera, con Firestore y Functions emulados. El proyecto demo-*
+# no toca nada real. FCM no tiene emulador: el envío falla con
+# app/invalid-credential, pero se ve en el log a cuántos dispositivos iba.
+npx firebase-tools emulators:start --project demo-streamtunes --only functions,firestore
+```
+
+Con los emuladores corriendo, crear en la interfaz (http://localhost:4000)
+un documento en `dispositivos` con `artistaId` y después una donación en
+`movimientos` para ese artista.
+
+### Publicarla (cuando el proyecto esté en Blaze)
+
+1. Pasar el proyecto al plan Blaze y poner una alerta de presupuesto baja
+   (Google Cloud → Facturación → Presupuestos y alertas). La función tiene un
+   tope de 10 instancias.
+2. Revisar la región: `REGION` en `functions/index.js` tiene que ser la
+   ubicación de la base de Firestore (consola → Firestore). Si no coincide,
+   el deploy falla.
+3. Publicar **solo las funciones**:
+   `npx firebase-tools deploy --only functions`. Un `deploy` sin `--only`
+   también publicaría `firestore.rules`, que hay que revisar aparte (ver
+   "Reglas").
+4. Probar con una donación real a un artista con la app en segundo plano.
+   Los logs están en la consola → Functions → Registros.
+
+### Riesgo conocido
+
+Las donaciones las escribe la app del fan, y las reglas de hoy dejan crear
+cualquier documento en `movimientos` con sesión. Alguien podría crear
+donaciones falsas y mandarle avisos a un artista. Ya pasaba con el aviso
+local; endurecer las reglas de `movimientos` (por ejemplo,
+`usuarioId == request.auth.uid`) queda pendiente.
 
 ## Colección `dispositivos`
 

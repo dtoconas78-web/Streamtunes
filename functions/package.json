@@ -1,0 +1,16 @@
+{
+  "name": "streamtunes-functions",
+  "description": "Cloud Functions de StreamTunes (ver docs/PUSH.md)",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  }
+}
