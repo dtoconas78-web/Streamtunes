@@ -11,10 +11,11 @@ import 'package:streamtunes_demo/services/push/registro_dispositivo.dart';
 import 'package:streamtunes_demo/services/toques_notificaciones.dart';
 import 'package:streamtunes_demo/utils/reloj.dart';
 
-/// Doble de FCM: cada registro da un FID nuevo (fid-1, fid-2...), como
-/// después de una baja.
+/// Doble de FCM. Como el real (probado en el emulador), el FID es de la
+/// instalación: la baja lo desactiva pero el próximo registro da el mismo.
 class _PushFalso implements FuentePush {
   int registros = 0;
+  String fid = 'fid-1';
   int bajas = 0;
   bool sinFid = false;
   Object? errorBaja;
@@ -26,7 +27,8 @@ class _PushFalso implements FuentePush {
   @override
   Future<String?> registrar() async {
     if (sinFid) return null;
-    return 'fid-${++registros}';
+    registros++;
+    return fid;
   }
 
   @override
@@ -185,14 +187,28 @@ void main() {
       expect(registro.registrado, isNull);
     });
 
-    test('otro usuario en el mismo celular se registra con un FID nuevo, '
-        'así no le llegan los avisos del anterior', () async {
+    test('otro usuario en el mismo celular vuelve a registrar el mismo FID '
+        'a su nombre', () async {
       await registro.iniciar();
       await cambiar((e) => e.uid = null);
       await cambiar((e) => e.uid = 'u2');
 
-      expect(repo.guardados.keys, ['fid-2']);
-      expect(repo.guardados['fid-2']?.uid, 'u2');
+      expect(push.registros, 2);
+      expect(repo.guardados.keys, ['fid-1']);
+      expect(repo.guardados['fid-1']?.uid, 'u2');
+    });
+
+    test('si el documento del anterior no se pudo borrar, el nuevo usuario '
+        'lo pisa: los avisos del anterior no le llegan', () async {
+      await registro.iniciar();
+      repo.errorBorrar = StateError('sin red');
+      await cambiar((e) => e.uid = null);
+      expect(repo.guardados['fid-1']?.uid, 'u1'); // quedó el viejo
+
+      repo.errorBorrar = null;
+      await cambiar((e) => e.uid = 'u2');
+
+      expect(repo.guardados['fid-1']?.uid, 'u2');
     });
 
     test('al apagar las notificaciones se da de baja', () async {

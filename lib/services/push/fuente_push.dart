@@ -46,7 +46,8 @@ abstract class FuentePush implements FuenteToques {
   Stream<String> get fidsNuevos;
 
   /// Da de baja el dispositivo en FCM: los mensajes a su FID ya no llegan.
-  /// El próximo [registrar] da uno nuevo.
+  /// El FID es de la instalación y no cambia: el próximo [registrar] lo
+  /// vuelve a activar.
   Future<void> darDeBaja();
 
   /// Mensajes que llegan con la app abierta. En Android el sistema no los

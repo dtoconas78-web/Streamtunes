@@ -25,6 +25,11 @@ Solo en Android, con Firebase inicializado (`Capacidades.plataformaConPush`,
   - Al cerrar sesión o apagar las notificaciones, borra el documento y da de
     baja el dispositivo en FCM. Así, en un celular compartido no siguen
     llegando los avisos del usuario anterior.
+  - El FID es de la instalación: la baja lo desactiva, pero **no cambia**.
+    Si entra otro usuario, el registro vuelve a activar el mismo FID y pisa
+    el documento con el uid nuevo. Por eso las reglas dejan escribir un
+    documento de `dispositivos` a cualquiera que se ponga como dueño: si el
+    borrado del anterior falló, el nuevo tiene que poder pisarlo.
   - El invitado no se registra: no tiene uid de Firebase.
 - **Con la app abierta** Android no muestra el push. Lo muestra
   `AtencionMensajesPush` como notificación local. Las donaciones no, porque

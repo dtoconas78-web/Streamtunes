@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:streamtunes_demo/services/push/fuente_push.dart';
 
 /// [FuentePush] sobre Firebase Cloud Messaging, con el registro por FID
@@ -36,6 +37,7 @@ class FuentePushFirebase implements FuentePush {
     try {
       return await fid.timeout(esperaRegistro);
     } on TimeoutException {
+      debugPrint('FCM no confirmó el registro en $esperaRegistro');
       return null;
     }
   }

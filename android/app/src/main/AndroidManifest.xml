@@ -75,6 +75,11 @@
         <!-- Firebase Cloud Messaging: canal de los push que no dicen otro
              (lo crea ServicioNotificacionesLocal.crearCanalesPush) e ícono
              de la notificación. Ver docs/PUSH.md. -->
+        <!-- Registro por FID (register/onRegistered): viene apagado y sin
+             esto falla con "API disabled". -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="avisos_push" />

@@ -14,8 +14,9 @@ import 'package:streamtunes_demo/utils/reloj.dart';
 ///   de baja el dispositivo en FCM. La baja es lo que garantiza que no
 ///   lleguen más avisos (por ejemplo, las donaciones del artista anterior en
 ///   un celular compartido): el borrado del documento puede fallar si la
-///   sesión de Firebase ya se cerró, y entonces el servidor lo limpia al ver
-///   que el FID ya no sirve.
+///   sesión de Firebase ya se cerró. El FID es de la instalación y no
+///   cambia: si después entra otro usuario, su registro pisa ese documento
+///   (`dispositivos/{fid}`), así el dispositivo queda a nombre del nuevo.
 /// - El invitado no tiene uid de Firebase ([uid] da null): no se registra.
 /// - Si FCM cambia el FID, se reemplaza el documento.
 class RegistroDispositivo {
