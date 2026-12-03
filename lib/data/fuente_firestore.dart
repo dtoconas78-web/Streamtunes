@@ -78,6 +78,14 @@ abstract class IncrementadorFirestore {
   );
 }
 
+/// Capacidad OPCIONAL de borrar un documento (dispositivos que dejan de
+/// recibir push). Fuera de `FuenteFirestore` por el mismo motivo que
+/// [GeneradorIdsFirestore]: no romper los fakes que hacen `implements`.
+abstract class BorradorFirestore {
+  /// Borra el documento [id] de [coleccion] (no falla si no existe).
+  Future<void> borrarDocumento(String coleccion, String id);
+}
+
 /// Generación de ids de documento SIN escribir nada (Bloque B: los ids de la
 /// compra atómica se preparan ANTES de la transacción, así permanecen
 /// estables ante los reintentos automáticos de Firestore).
@@ -116,7 +124,11 @@ String _generarIdDe(GeneradorIdsFirestore generador, String coleccion) =>
 /// `firebaseInicializado` es false). Cada método recién accede al instance al
 /// llamarse.
 class FuenteFirestoreFirebase
-    implements FuenteFirestore, GeneradorIdsFirestore, IncrementadorFirestore {
+    implements
+        FuenteFirestore,
+        GeneradorIdsFirestore,
+        IncrementadorFirestore,
+        BorradorFirestore {
   FirebaseFirestore get _db => FirebaseFirestore.instance;
 
   @override
@@ -183,6 +195,11 @@ class FuenteFirestoreFirebase
         final otro => throw ArgumentError('No es un incremento: $otro'),
       },
   };
+
+  @override
+  Future<void> borrarDocumento(String coleccion, String id) {
+    return _db.collection(coleccion).doc(id).delete();
+  }
 
   @override
   String generarId(String coleccion) {

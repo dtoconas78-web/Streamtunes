@@ -24,6 +24,7 @@ class Capacidades {
     this.tareasSegundoPlano = false,
     this.camara = false,
     this.audioEnSegundoPlano = false,
+    this.notificacionesPush = false,
   });
 
   // --- Reglas por plataforma ---
@@ -42,6 +43,12 @@ class Capacidades {
   /// La plataforma permite que la música siga sonando con la app en segundo
   /// plano, con notificación y controles (audio_service).
   static bool get plataformaConAudioEnSegundoPlano => _esCelular;
+
+  /// La plataforma recibe push (Firebase Cloud Messaging). Por ahora solo
+  /// Android: en iOS falta la clave APNs y el plugin de notificaciones
+  /// locales no está configurado (ver docs/PUSH.md, fase 4).
+  static bool get plataformaConPush =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   static bool get _esCelular =>
       !kIsWeb &&
@@ -65,6 +72,11 @@ class Capacidades {
   /// La música sigue sonando en segundo plano (servicio de audio
   /// inicializado). Sin esto, el reproductor se pausa al salir de la app.
   final bool audioEnSegundoPlano;
+
+  /// Llegan notificaciones push (FCM inicializado). Sin esto, las
+  /// donaciones solo se avisan con la app abierta y los conciertos nuevos
+  /// con la verificación periódica de workmanager.
+  final bool notificacionesPush;
 }
 
 /// Mensajes explicativos destinados al usuario (políticas de la app): textos

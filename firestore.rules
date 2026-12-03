@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Reglas de Firestore de StreamTunes. Ver docs/PUSH.md, "Reglas".
+//
+// ANTES DE PUBLICARLAS, compararlas con las de la consola (Firestore →
+// Reglas): este archivo parte de las documentadas en docs/FIREBASE.md
+// (lectura pública, escritura con sesión) y les agrega la colección
+// `dispositivos`.
+//
+// En Firestore las reglas se SUMAN: si una regla general deja leer todo,
+// una regla más estricta para `dispositivos` no sirve. Por eso la regla
+// general excluye `dispositivos` explícitamente.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Todo lo demás: igual que hasta ahora.
+    match /{coleccion}/{documento=**} {
+      allow read: if coleccion != 'dispositivos';
+      allow write: if request.auth != null && coleccion != 'dispositivos';
+    }
+
+    // Dispositivos que reciben push (`dispositivos/{fid}`): cada uno lo lee
+    // y lo borra solo su dueño. Las Cloud Functions (fase 2) usan el Admin
+    // SDK, que no pasa por estas reglas.
+    //
+    // Escribir sí puede cualquiera con sesión, siempre que se ponga a sí
+    // mismo como dueño: el FID identifica la instalación y NO cambia al
+    // cerrar sesión. Si otro usuario entra en el mismo celular y el
+    // documento del anterior quedó (su borrado falló), tiene que poder
+    // pisarlo; si no, los avisos del anterior le llegarían al nuevo. Para
+    // pisar un documento ajeno hay que conocer el FID, que nadie más puede
+    // leer.
+    match /dispositivos/{fid} {
+      allow read, delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+      allow create, update: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}

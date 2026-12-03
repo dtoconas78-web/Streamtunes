@@ -72,6 +72,20 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </receiver>
+        <!-- Firebase Cloud Messaging: canal de los push que no dicen otro
+             (lo crea ServicioNotificacionesLocal.crearCanalesPush) e ícono
+             de la notificación. Ver docs/PUSH.md. -->
+        <!-- Registro por FID (register/onRegistered): viene apagado y sin
+             esto falla con "API disabled". -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="avisos_push" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@mipmap/ic_launcher" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

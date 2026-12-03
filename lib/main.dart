@@ -37,6 +37,9 @@ Future<void> main() async {
   // Audio real: suena la música, también en segundo plano (ver inyeccion.dart).
   // Va antes de lo que consulta [capacidades] (avisos y recordatorios).
   await inicializarAudio();
+  // Push (FCM): registra el dispositivo y muestra los avisos con la app
+  // abierta (ver docs/PUSH.md). Va antes de lo que consulta [capacidades].
+  await inicializarPush();
   // Aviso al artista cuando recibe una donación (con la app abierta).
   inicializarAvisoDonaciones();
   // Reprograma los recordatorios de conciertos según las entradas y la
