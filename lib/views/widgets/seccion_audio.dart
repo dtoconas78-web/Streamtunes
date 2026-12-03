@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
 
@@ -36,7 +37,10 @@ class InfoArchivo extends StatelessWidget {
         Expanded(
           child: Text(
             '${pista.archivo}, ${formatoTiempo(pista.segundos)}, ${pista.mb.toStringAsFixed(1)} MB',
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(
+              fontSize: 12,
+              color: context.colores.textoSecundario,
+            ),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -79,7 +83,7 @@ class AudioCancion extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
       decoration: BoxDecoration(
-        color: colorTarjeta,
+        color: context.colores.tarjeta,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -121,7 +125,9 @@ class AudioAlbum extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+              border: Border.all(
+                color: context.colores.textoSecundario.withValues(alpha: 0.3),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

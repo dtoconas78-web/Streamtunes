@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 
 // Botón "Continuar/Registrarse con Google". Por ahora el login con Google es
 // simulado (ver services/auth_service.dart); con backend real se conecta en
@@ -15,8 +16,8 @@ class BotonGoogle extends StatelessWidget {
       width: double.infinity,
       child: OutlinedButton.icon(
         style: OutlinedButton.styleFrom(
-          foregroundColor: Colors.white,
-          side: const BorderSide(color: Colors.grey),
+          foregroundColor: context.colores.texto,
+          side: BorderSide(color: context.colores.textoSecundario),
           padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),

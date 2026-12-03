@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
@@ -92,7 +93,10 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
                           decoration: BoxDecoration(
                             color: colorAcento,
                             shape: BoxShape.circle,
-                            border: Border.all(color: colorFondo, width: 3),
+                            border: Border.all(
+                              color: context.colores.fondo,
+                              width: 3,
+                            ),
                           ),
                           child: const Icon(
                             Icons.camera_alt,
@@ -123,7 +127,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: paises.contains(_pais) ? _pais : null,
-                  dropdownColor: colorTarjeta,
+                  dropdownColor: context.colores.tarjeta,
                   decoration: decoracionFormulario('País'),
                   items: [
                     for (final pais in paises)

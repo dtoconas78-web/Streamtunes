@@ -5,6 +5,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/concierto.dart';
 import 'package:streamtunes_demo/plataforma/plataforma.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/viewmodels/entradas_viewmodel.dart';
@@ -81,8 +82,8 @@ class _ComprarEntradaScreenState extends State<ComprarEntradaScreen> {
                               children: [
                                 Text(
                                   '${concierto.lugar}\n${formatearFecha(concierto.fecha)} · ${concierto.disponibles} disponibles',
-                                  style: const TextStyle(
-                                    color: Colors.grey,
+                                  style: TextStyle(
+                                    color: context.colores.textoSecundario,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -95,7 +96,7 @@ class _ComprarEntradaScreenState extends State<ComprarEntradaScreen> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: concierto.disponibles == 0
-                                          ? Colors.grey
+                                          ? colorAgotado
                                           : colorAcento,
                                       borderRadius: BorderRadius.circular(20),
                                     ),
@@ -167,12 +168,15 @@ class _ComprarEntradaScreenState extends State<ComprarEntradaScreen> {
                   const SizedBox(height: 4),
                   Text(
                     concierto.lugar,
-                    style: const TextStyle(color: Colors.white70),
+                    style: TextStyle(color: context.colores.textoSecundario),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     _politicas.textoComisionFan,
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    style: TextStyle(
+                      color: context.colores.textoSecundario,
+                      fontSize: 12,
+                    ),
                   ),
                   const SizedBox(height: 24),
                   Row(

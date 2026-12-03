@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/models/usuario.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 
 // Selector de rol (Artista/Oyente) con dos ChoiceChip, usado en el
 // formulario de login.
@@ -20,7 +21,7 @@ class SelectorRol extends StatelessWidget {
             selected: rol == RolUsuario.artista,
             onSelected: (_) => onChanged(RolUsuario.artista),
             selectedColor: colorAcento,
-            backgroundColor: colorTarjeta,
+            backgroundColor: context.colores.tarjeta,
           ),
         ),
         const SizedBox(width: 12),
@@ -30,7 +31,7 @@ class SelectorRol extends StatelessWidget {
             selected: rol == RolUsuario.oyente,
             onSelected: (_) => onChanged(RolUsuario.oyente),
             selectedColor: colorAcento,
-            backgroundColor: colorTarjeta,
+            backgroundColor: context.colores.tarjeta,
           ),
         ),
       ],

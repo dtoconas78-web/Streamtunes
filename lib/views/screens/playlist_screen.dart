@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/playlist.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
 import 'package:streamtunes_demo/views/widgets/boton_modo_reproduccion.dart';
@@ -42,13 +43,16 @@ class PlaylistScreen extends StatelessWidget {
     final confirmado = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: colorTarjeta,
+        backgroundColor: context.colores.tarjeta,
         title: const Text('Eliminar playlist'),
         content: Text('¿Seguro que querés eliminar "${p.nombre}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar', style: TextStyle(color: Colors.grey)),
+            child: Text(
+              'Cancelar',
+              style: TextStyle(color: context.colores.textoSecundario),
+            ),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
@@ -116,8 +120,8 @@ class PlaylistScreen extends StatelessWidget {
                           title: Text(c.titulo),
                           subtitle: Text(
                             formatoTiempo(c.duracionSegundos),
-                            style: const TextStyle(
-                              color: Colors.grey,
+                            style: TextStyle(
+                              color: context.colores.textoSecundario,
                               fontSize: 12,
                             ),
                           ),
@@ -153,7 +157,7 @@ class PlaylistScreen extends StatelessWidget {
             title: Text(p.nombre),
             actions: [
               PopupMenuButton<String>(
-                color: colorTarjeta,
+                color: context.colores.tarjeta,
                 onSelected: (opcion) {
                   if (opcion == 'renombrar') {
                     unawaited(_dialogoRenombrar(context, p));
@@ -204,7 +208,9 @@ class PlaylistScreen extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           '${p.cantidad} ${p.cantidad == 1 ? 'canción' : 'canciones'}',
-                          style: const TextStyle(color: Colors.grey),
+                          style: TextStyle(
+                            color: context.colores.textoSecundario,
+                          ),
                         ),
                       ],
                     ),
@@ -246,24 +252,30 @@ class PlaylistScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Tarjeta(
                 child: ListTile(
-                  leading: const PortadaCuadrada(
-                    color: colorTarjeta,
+                  leading: PortadaCuadrada(
+                    color: context.colores.tarjeta,
                     icono: Icons.add,
                   ),
                   title: const Text('Agregar canciones'),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Elegí del catálogo',
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                    style: TextStyle(
+                      color: context.colores.textoSecundario,
+                      fontSize: 12,
+                    ),
                   ),
-                  trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: context.colores.textoSecundario,
+                  ),
                   onTap: () => _hojaAgregarCanciones(context, p),
                 ),
               ),
               const SizedBox(height: 20),
               if (indices.isEmpty)
-                const Text(
+                Text(
                   'Todavía no tiene canciones. Agregá algunas arriba.',
-                  style: TextStyle(color: Colors.grey),
+                  style: TextStyle(color: context.colores.textoSecundario),
                 )
               else
                 for (var i = 0; i < p.cancionIds.length; i++) ...[
@@ -284,12 +296,14 @@ class PlaylistScreen extends StatelessWidget {
                         title: Text(c.titulo),
                         subtitle: Text(
                           formatoTiempo(c.duracionSegundos),
-                          style: const TextStyle(color: Colors.grey),
+                          style: TextStyle(
+                            color: context.colores.textoSecundario,
+                          ),
                         ),
                         trailing: IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.remove_circle_outline,
-                            color: Colors.grey,
+                            color: context.colores.textoSecundario,
                           ),
                           onPressed: () =>
                               playlistsViewModel.quitarCancion(p.id, c.id),
@@ -341,7 +355,7 @@ class _DialogoRenombrarPlaylistState extends State<_DialogoRenombrarPlaylist> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: colorTarjeta,
+      backgroundColor: context.colores.tarjeta,
       title: const Text('Renombrar playlist'),
       content: TextField(
         controller: _controlador,
@@ -353,7 +367,10 @@ class _DialogoRenombrarPlaylistState extends State<_DialogoRenombrarPlaylist> {
       actions: [
         TextButton(
           onPressed: widget.alCancelar,
-          child: const Text('Cancelar', style: TextStyle(color: Colors.grey)),
+          child: Text(
+            'Cancelar',
+            style: TextStyle(color: context.colores.textoSecundario),
+          ),
         ),
         FilledButton(
           style: FilledButton.styleFrom(

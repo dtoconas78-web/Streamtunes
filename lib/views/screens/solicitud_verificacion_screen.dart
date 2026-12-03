@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
@@ -101,7 +102,7 @@ class _SolicitudVerificacionScreenState
                       child: DropdownButtonFormField<String>(
                         isExpanded: true,
                         initialValue: _tipoDoc,
-                        dropdownColor: colorTarjeta,
+                        dropdownColor: context.colores.tarjeta,
                         decoration: decoracionFormulario('Tipo'),
                         items: const [
                           DropdownMenuItem(value: 'DNI', child: Text('DNI')),

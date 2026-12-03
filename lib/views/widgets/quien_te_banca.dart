@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/viewmodels/ventas_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/tarjeta.dart';
@@ -55,11 +56,14 @@ class QuienTeBanca extends StatelessWidget {
                   ],
                 ),
                 if (bancadores.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8, bottom: 8, right: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 8, right: 8),
                     child: Text(
                       'Todavía nadie te donó. Cuando alguien lo haga, lo vas a ver acá.',
-                      style: TextStyle(color: Colors.grey, fontSize: 13),
+                      style: TextStyle(
+                        color: context.colores.textoSecundario,
+                        fontSize: 13,
+                      ),
                     ),
                   )
                 else
@@ -69,7 +73,7 @@ class QuienTeBanca extends StatelessWidget {
                       contentPadding: const EdgeInsets.only(right: 8),
                       leading: CircleAvatar(
                         radius: 16,
-                        backgroundColor: colorTarjeta,
+                        backgroundColor: context.colores.tarjeta,
                         child: Icon(
                           b.anonimo ? Icons.visibility_off : Icons.person,
                           size: 16,
@@ -85,8 +89,8 @@ class QuienTeBanca extends StatelessWidget {
                         b.cantidad == 1
                             ? '1 donación'
                             : '${b.cantidad} donaciones',
-                        style: const TextStyle(
-                          color: Colors.grey,
+                        style: TextStyle(
+                          color: context.colores.textoSecundario,
                           fontSize: 12,
                         ),
                       ),

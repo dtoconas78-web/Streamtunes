@@ -5,6 +5,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
 import 'package:streamtunes_demo/views/widgets/contenido_con_carga.dart';
 import 'package:streamtunes_demo/views/widgets/portada.dart';
@@ -59,9 +60,12 @@ class ExplorarScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         'Podés escuchar toda la música gratis. Para guardar canciones, crear listas, comprar entradas o apoyar al artista, creá tu cuenta (es gratis).',
-                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                        style: TextStyle(
+                          color: context.colores.textoSecundario,
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       SizedBox(
@@ -99,7 +103,7 @@ class ExplorarScreen extends StatelessWidget {
                   title: Text(catalogo.canciones[i].titulo),
                   subtitle: Text(
                     formatoTiempo(catalogo.canciones[i].duracionSegundos),
-                    style: const TextStyle(color: Colors.grey),
+                    style: TextStyle(color: context.colores.textoSecundario),
                   ),
                   trailing: const Icon(Icons.play_circle, color: colorAcento),
                   onTap: () => reproductor.reproducir(i),

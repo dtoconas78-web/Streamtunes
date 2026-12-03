@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/artista.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
@@ -104,9 +105,12 @@ class _HojaDonacionState extends State<HojaDonacion> {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'El 100% va directo al artista.',
-                style: TextStyle(color: Colors.grey, fontSize: 13),
+                style: TextStyle(
+                  color: context.colores.textoSecundario,
+                  fontSize: 13,
+                ),
               ),
               const SizedBox(height: 20),
               Wrap(
@@ -150,7 +154,10 @@ class _HojaDonacionState extends State<HojaDonacion> {
                       : _anonima
                       ? 'El artista no va a ver tu nombre'
                       : 'El artista va a ver que fuiste vos: ${widget.nombreFan}',
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(
+                    color: context.colores.textoSecundario,
+                    fontSize: 12,
+                  ),
                 ),
                 onChanged: sinNombre
                     ? null

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/models/metricas_cancion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/viewmodels/metricas_viewmodel.dart';
 import 'package:streamtunes_demo/views/widgets/barra_proporcion.dart';
@@ -51,7 +52,10 @@ class TuMusicaEnNumeros extends StatelessWidget {
                         ? 'Calculando…'
                         : 'Todavía no hay reproducciones contadas. Cuentan '
                               'cuando alguien escucha un tema al menos 30 segundos.',
-                    style: const TextStyle(color: Colors.grey, fontSize: 13),
+                    style: TextStyle(
+                      color: context.colores.textoSecundario,
+                      fontSize: 13,
+                    ),
                   )
                 else ...[
                   Text(
@@ -69,8 +73,8 @@ class TuMusicaEnNumeros extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2, bottom: 10),
                       child: Text(
                         'Te escuchan más a la ${_franjaCorta(pico)}',
-                        style: const TextStyle(
-                          color: Colors.grey,
+                        style: TextStyle(
+                          color: context.colores.textoSecundario,
                           fontSize: 13,
                         ),
                       ),

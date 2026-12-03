@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/plataforma/plataforma.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/formatos.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
@@ -91,14 +92,20 @@ class _PublicarConciertoScreenState extends State<PublicarConciertoScreen> {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Publicalo y los oyentes lo ven en "Comprar entrada". Vos ponés el precio y la cantidad de entradas.',
-                  style: TextStyle(color: Colors.grey, fontSize: 13),
+                  style: TextStyle(
+                    color: context.colores.textoSecundario,
+                    fontSize: 13,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   _politicas.textoComisionArtista,
-                  style: const TextStyle(color: Colors.grey, fontSize: 13),
+                  style: TextStyle(
+                    color: context.colores.textoSecundario,
+                    fontSize: 13,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
@@ -164,7 +171,10 @@ class _PublicarConciertoScreenState extends State<PublicarConciertoScreen> {
                   const SizedBox(height: 16),
                   Text(
                     'Fecha elegida: ${formatearFecha(_fecha!)}',
-                    style: const TextStyle(color: Colors.grey, fontSize: 13),
+                    style: TextStyle(
+                      color: context.colores.textoSecundario,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ],

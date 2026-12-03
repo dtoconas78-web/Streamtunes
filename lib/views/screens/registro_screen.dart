@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/models/usuario.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/errores_auth.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
@@ -93,9 +94,12 @@ class _RegistroScreenState extends State<RegistroScreen> {
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Escuchás toda la música gratis. Con cuenta además podés guardar canciones, crear listas, comprar entradas y apoyar directo al artista.',
-                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                  style: TextStyle(
+                    color: context.colores.textoSecundario,
+                    fontSize: 14,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 if (authViewModel.cargando)
@@ -108,17 +112,23 @@ class _RegistroScreenState extends State<RegistroScreen> {
                     onPressed: _registrarConGoogle,
                   ),
                   const SizedBox(height: 16),
-                  const Row(
+                  Row(
                     children: [
-                      Expanded(child: Divider(color: Colors.grey)),
+                      Expanded(
+                        child: Divider(color: context.colores.textoSecundario),
+                      ),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
                           'o con tu email',
-                          style: TextStyle(color: Colors.grey),
+                          style: TextStyle(
+                            color: context.colores.textoSecundario,
+                          ),
                         ),
                       ),
-                      Expanded(child: Divider(color: Colors.grey)),
+                      Expanded(
+                        child: Divider(color: context.colores.textoSecundario),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -157,9 +167,12 @@ class _RegistroScreenState extends State<RegistroScreen> {
                             validarRepeticion(v, _passwordCtrl.text),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         'Quiero usar StreamTunes como:',
-                        style: TextStyle(fontSize: 14, color: Colors.grey),
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: context.colores.textoSecundario,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -171,7 +184,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                               onSelected: (_) =>
                                   setState(() => _rol = RolUsuario.artista),
                               selectedColor: colorAcento,
-                              backgroundColor: colorTarjeta,
+                              backgroundColor: context.colores.tarjeta,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -182,7 +195,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
                               onSelected: (_) =>
                                   setState(() => _rol = RolUsuario.oyente),
                               selectedColor: colorAcento,
-                              backgroundColor: colorTarjeta,
+                              backgroundColor: context.colores.tarjeta,
                             ),
                           ),
                         ],

@@ -113,6 +113,13 @@ cd functions && npm install && npm test   # Cloud Functions (Node 22)
 - **Pantalla inicial por rol** (`MiApp` en `main.dart`): sin sesión,
   `LoginScreen`; invitado, `ExplorarScreen`; artista, `PerfilArtistaScreen`;
   oyente, `OyenteShell`.
+- **Tema claro y oscuro** (`theme/`). `temaClaro` y `temaOscuro` salen de la
+  misma receta. En las vistas, los colores que cambian con el tema se leen
+  con `context.colores` (`ColoresApp`: `fondo`, `tarjeta`, `texto`,
+  `textoSecundario`, `acentoTexto`, `sobreAcento`). `colorFondo`,
+  `colorTarjeta` y `Colors.grey` están prohibidos en `lib/views/`, y un test
+  de `test/tema_test.dart` lo verifica. El tema se elige en Configuración
+  (Sistema, Claro u Oscuro) y se guarda por teléfono.
 - **Sesión recordada** (`services/recordar_sesion.dart`). Firebase Auth ya
   guarda el usuario en el celular, pero no el rol, que se elige en cada
   login. `RecordarSesion` guarda uid y rol (`RepositorioSesion`, en

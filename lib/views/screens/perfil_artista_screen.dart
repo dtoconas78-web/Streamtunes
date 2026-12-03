@@ -3,6 +3,7 @@ import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/navigation/navegacion.dart';
 import 'package:streamtunes_demo/navigation/rutas.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/tiempo.dart';
 import 'package:streamtunes_demo/views/widgets/animaciones.dart';
 import 'package:streamtunes_demo/views/widgets/aviso.dart';
@@ -82,7 +83,7 @@ class _PerfilArtistaScreenState extends State<PerfilArtistaScreen>
             TabBar(
               controller: _tabController,
               labelColor: colorAcento,
-              unselectedLabelColor: Colors.grey,
+              unselectedLabelColor: context.colores.textoSecundario,
               indicatorColor: colorAcento,
               tabs: const [
                 Tab(text: 'Canciones'),
@@ -181,7 +182,7 @@ class _AvatarArtista extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: colorFondo, width: 4),
+        border: Border.all(color: context.colores.fondo, width: 4),
       ),
       child: ListenableBuilder(
         listenable: fotoPerfilViewModel,
@@ -228,7 +229,10 @@ class _DatosArtista extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             '${perfil.pais}, 8.4K seguidores',
-            style: const TextStyle(fontSize: 13, color: Colors.grey),
+            style: TextStyle(
+              fontSize: 13,
+              color: context.colores.textoSecundario,
+            ),
           ),
         ],
       ),
@@ -265,7 +269,7 @@ class _BotonSeguir extends StatelessWidget {
           duration: duracionAnimacion,
           curve: curvaAnimacion,
           decoration: BoxDecoration(
-            color: sigo ? colorTarjeta : colorAcento,
+            color: sigo ? context.colores.tarjeta : colorAcento,
             borderRadius: forma,
             // Mismo ancho de borde en los dos estados: solo cambia el color,
             // así el botón no se mueve.
@@ -285,7 +289,9 @@ class _BotonSeguir extends StatelessWidget {
                   duration: duracionAnimacion,
                   curve: curvaAnimacion,
                   style: TextStyle(
-                    color: sigo ? Colors.white : Colors.black,
+                    color: sigo
+                        ? context.colores.texto
+                        : context.colores.sobreAcento,
                     fontWeight: FontWeight.w600,
                   ),
                   child: Text(sigo ? 'Siguiendo' : 'Seguir'),
@@ -351,17 +357,20 @@ class _BuscadorDecorativo extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
         decoration: BoxDecoration(
-          color: colorTarjeta,
+          color: context.colores.tarjeta,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const TextField(
+        child: TextField(
           enabled: false,
           decoration: InputDecoration(
             hintText: 'Buscar canciones...',
-            hintStyle: TextStyle(color: Colors.grey),
-            prefixIcon: Icon(Icons.search, color: Colors.grey),
+            hintStyle: TextStyle(color: context.colores.textoSecundario),
+            prefixIcon: Icon(
+              Icons.search,
+              color: context.colores.textoSecundario,
+            ),
             border: InputBorder.none,
-            contentPadding: EdgeInsets.symmetric(vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(vertical: 14),
           ),
         ),
       ),
@@ -402,7 +411,7 @@ class _ListaCanciones extends StatelessWidget {
             title: Text(cancion.titulo),
             subtitle: Text(
               cancion.publica ? duracion : '$duracion, privada',
-              style: const TextStyle(color: Colors.grey),
+              style: TextStyle(color: context.colores.textoSecundario),
             ),
             trailing: const Icon(Icons.bar_chart, color: colorAcento),
             onTap: () => irA(context, Rutas.estadisticas, argumentos: cancion),
@@ -441,9 +450,12 @@ class _ListaAlbumes extends StatelessWidget {
             title: Text(album.titulo),
             subtitle: Text(
               '${album.cancionIds.length} canciones, ${album.anio}',
-              style: const TextStyle(color: Colors.grey),
+              style: TextStyle(color: context.colores.textoSecundario),
             ),
-            trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+            trailing: Icon(
+              Icons.chevron_right,
+              color: context.colores.textoSecundario,
+            ),
             onTap: () => irA(context, Rutas.album, argumentos: album),
           ),
         );
@@ -464,7 +476,10 @@ class _SobreMi extends StatelessWidget {
         listenable: perfil,
         builder: (context, _) => Text(
           perfil.bio,
-          style: const TextStyle(color: Colors.grey, fontSize: 14),
+          style: TextStyle(
+            color: context.colores.textoSecundario,
+            fontSize: 14,
+          ),
         ),
       ),
     );

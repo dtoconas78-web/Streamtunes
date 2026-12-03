@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:streamtunes_demo/inyeccion.dart';
 import 'package:streamtunes_demo/theme/colores.dart';
+import 'package:streamtunes_demo/theme/colores_app.dart';
 import 'package:streamtunes_demo/utils/constantes.dart';
 import 'package:streamtunes_demo/utils/formularios.dart';
 import 'package:streamtunes_demo/viewmodels/foto_viewmodel.dart';
@@ -199,11 +200,14 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
                             ? 'Sumá al menos 2 canciones'
                             : 'Seleccioná el archivo de audio',
                       ),
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         'MP3, WAV o FLAC. Hasta $maxMbPorArchivo MB y $maxMinutosPorCancion minutos por canción.',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.colores.textoSecundario,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -217,11 +221,14 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
                     const SizedBox(height: 12),
                     // Foto de portada opcional: si hay, reemplaza al color.
                     _FotoPortada(portada: _portada),
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         'La foto es opcional: sin foto se usa el color. Se ve en este celular.',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.colores.textoSecundario,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -254,7 +261,7 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
                     DropdownButtonFormField<String>(
                       isExpanded: true,
                       initialValue: _genero,
-                      dropdownColor: colorTarjeta,
+                      dropdownColor: context.colores.tarjeta,
                       decoration: decoracionFormulario('Género'),
                       items: [
                         for (final genero in generos)
@@ -281,9 +288,9 @@ class _SubirMusicaScreenState extends State<SubirMusicaScreen> {
                         _publica
                             ? 'Cualquiera puede escucharla'
                             : 'Solo vos la vas a ver',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey,
+                          color: context.colores.textoSecundario,
                         ),
                       ),
                       value: _publica,
@@ -396,7 +403,7 @@ class _SelectorColorPortada extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: seleccionado == color
-                      ? Colors.white
+                      ? context.colores.texto
                       : Colors.transparent,
                   width: 3,
                 ),
@@ -487,13 +494,13 @@ class _ProgresoSubida extends StatelessWidget {
           valor: progreso,
           minHeight: 6,
           color: colorAcento,
-          backgroundColor: colorTarjeta,
+          backgroundColor: context.colores.tarjeta,
         ),
         const SizedBox(height: 8),
         Center(
           child: Text(
             'Subiendo... ${(progreso * 100).round()}%',
-            style: const TextStyle(color: Colors.grey),
+            style: TextStyle(color: context.colores.textoSecundario),
           ),
         ),
       ],
