@@ -25,6 +25,9 @@ Future<void> main() async {
   // falla, la app sigue en memoria (ver services/persistencia_local.dart).
   await inicializarPersistenciaLocal();
   await inicializarConfiguracion();
+  // Vuelve a entrar con la sesión de la vez anterior (artista u oyente), si
+  // Firebase todavía la tiene. Va antes de todo lo que sigue a la sesión.
+  await inicializarSesion();
   // Activa el gestor de ciclo de vida (necesita el binding ya inicializado).
   inicializarCicloVida();
   // Inicializa las notificaciones locales (aviso de reproducción en pausa).

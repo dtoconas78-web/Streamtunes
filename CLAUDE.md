@@ -113,6 +113,12 @@ cd functions && npm install && npm test   # Cloud Functions (Node 22)
 - **Pantalla inicial por rol** (`MiApp` en `main.dart`): sin sesión,
   `LoginScreen`; invitado, `ExplorarScreen`; artista, `PerfilArtistaScreen`;
   oyente, `OyenteShell`.
+- **Sesión recordada** (`services/recordar_sesion.dart`). Firebase Auth ya
+  guarda el usuario en el celular, pero no el rol, que se elige en cada
+  login. `RecordarSesion` guarda uid y rol (`RepositorioSesion`, en
+  `SharedPreferencesAsync`) y `inicializarSesion()` los restaura al arrancar,
+  antes de lo que sigue a la sesión. El invitado no se recuerda. En el modo
+  demo y en los tests la app abre siempre en el login.
 
 ## CI
 

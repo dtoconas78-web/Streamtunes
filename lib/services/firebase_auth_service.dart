@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:streamtunes_demo/models/usuario.dart';
 import 'package:streamtunes_demo/services/auth_service.dart';
+import 'package:streamtunes_demo/services/recordar_sesion.dart';
 
 /// Auth real con Firebase: Google Sign-In + Firebase Auth (y email/clave).
 ///
@@ -12,7 +13,7 @@ import 'package:streamtunes_demo/services/auth_service.dart';
 /// El rol (artista/oyente) NO lo da Google: la app lo eligió antes de llamar
 /// (ver elegir_rol.dart). Cuando llegue Firestore (paso 3), el perfil con el
 /// rol se guarda ahí al primer login; por ahora el rol elegido se usa directo.
-class FirebaseAuthService implements AuthService {
+class FirebaseAuthService implements AuthService, SesionDelProveedor {
   // Ojo: estos getters solo se tocan cuando Firebase está inicializado.
   FirebaseAuth get _auth => FirebaseAuth.instance;
   GoogleSignIn get _google => GoogleSignIn.instance;
@@ -61,6 +62,18 @@ class FirebaseAuthService implements AuthService {
     final cred = await _auth.signInWithCredential(credential);
     return _mapear(cred.user!, rol);
   }
+
+  /// Firebase Auth guarda el usuario en el celular: el primer evento de
+  /// [FirebaseAuth.authStateChanges] llega cuando terminó de leerlo
+  /// (`currentUser` puede dar null antes de eso).
+  @override
+  Future<Usuario?> usuarioConSesion({required RolUsuario rol}) async {
+    final usuario = await _auth.authStateChanges().first;
+    return usuario == null ? null : _mapear(usuario, rol);
+  }
+
+  @override
+  Stream<String?> get uids => _auth.authStateChanges().map((u) => u?.uid);
 
   @override
   Future<Usuario> ingresarConEmail({
