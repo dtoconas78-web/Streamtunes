@@ -22,6 +22,7 @@ import 'package:streamtunes_demo/data/repositorio_playlists_sqlite.dart';
 import 'package:streamtunes_demo/data/repositorio_portadas.dart';
 import 'package:streamtunes_demo/data/repositorio_seguimiento.dart';
 import 'package:streamtunes_demo/data/repositorio_seguimiento_preferencias.dart';
+import 'package:streamtunes_demo/data/repositorio_sesion.dart';
 import 'package:streamtunes_demo/data/reproducciones_dao.dart';
 import 'package:streamtunes_demo/data/services/datos_ejemplo.dart' as datos;
 import 'package:streamtunes_demo/models/artista.dart';
@@ -45,6 +46,7 @@ import 'package:streamtunes_demo/services/persistencia_local.dart';
 import 'package:streamtunes_demo/services/push/fuente_push_firebase.dart';
 import 'package:streamtunes_demo/services/push/mensajes_push.dart';
 import 'package:streamtunes_demo/services/push/registro_dispositivo.dart';
+import 'package:streamtunes_demo/services/recordar_sesion.dart';
 import 'package:streamtunes_demo/services/servicio_conectividad.dart';
 import 'package:streamtunes_demo/services/servicio_notificaciones.dart';
 import 'package:streamtunes_demo/services/servicio_recordatorios.dart';
@@ -83,6 +85,29 @@ final AuthService servicioAuth = firebaseInicializado
 
 /// ViewModel de auth compartido por toda la app, con su servicio inyectado.
 final AuthViewModel authViewModel = AuthViewModel(servicio: servicioAuth);
+
+/// Recuerda la sesión entre arranques (uid y rol en el celular; Firebase
+/// Auth ya guarda el usuario). Solo con Firebase y guardado local: en el
+/// modo demo y en los tests la app abre siempre en el login.
+RecordarSesion? _recordarSesion;
+
+/// Restaura la sesión guardada y empieza a recordarla. main() la espera
+/// antes de lo que depende de la sesión (push, recordatorios, métricas), y
+/// mientras tanto se ve la pantalla de carga del sistema. Nunca lanza.
+Future<void> inicializarSesion() async {
+  final prefs = preferenciasLocales;
+  if (!firebaseInicializado || prefs == null || _recordarSesion != null) {
+    return;
+  }
+  final recordar = RecordarSesion(
+    auth: authViewModel,
+    proveedor: firebaseAuthService,
+    repositorio: RepositorioSesionPreferencias(prefs: prefs),
+  );
+  _recordarSesion = recordar;
+  await recordar.restaurar();
+  recordar.iniciar();
+}
 
 // --- Repositorios ---
 // Bloque A + B (Firestore): con Firebase inicializado, los cuatro repositorios
