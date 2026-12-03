@@ -55,3 +55,10 @@ macos/Flutter/ephemeral/
 
 # Widget Preview related
 .widget_preview/
+
+# Cloud Functions y emuladores de Firebase
+functions/node_modules/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+.firebase/

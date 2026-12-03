@@ -42,3 +42,26 @@ jobs:
 
       - name: Tests
         run: flutter test
+
+  functions:
+    name: Cloud Functions (tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: functions
+    steps:
+      - uses: actions/checkout@v4
+
+      # La misma versión que el runtime de las funciones (functions/package.json).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Dependencias
+        run: npm ci
+
+      - name: Tests
+        run: npm test

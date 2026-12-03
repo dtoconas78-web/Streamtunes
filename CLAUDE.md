@@ -43,6 +43,8 @@ flutter test integration_test -d <id>            # en emulador o teléfono
 flutter build apk --release          # firma: docs/PUBLICACION.md
 python3 tool/generar_iconos.py       # íconos desde el logo (Pillow)
 python3 tool/generar_audios_demo.py  # audios de demo de assets/audio/
+
+cd functions && npm install && npm test   # Cloud Functions (Node 22)
 ```
 
 ## Flujo de trabajo
@@ -105,7 +107,9 @@ python3 tool/generar_audios_demo.py  # audios de demo de assets/audio/
   Firebase. `RegistroDispositivo` guarda el FID en `dispositivos/{fid}` según
   la sesión y la preferencia de notificaciones, y lo da de baja al cerrar
   sesión. Las reglas de esa colección están en `firestore.rules` (versionado,
-  pero se publica a mano).
+  pero se publica a mano). El servidor es `functions/` (Cloud Functions en
+  JavaScript): avisa las donaciones al artista. Se publica con
+  `deploy --only functions`, nunca con un `deploy` sin `--only`.
 - **Pantalla inicial por rol** (`MiApp` en `main.dart`): sin sesión,
   `LoginScreen`; invitado, `ExplorarScreen`; artista, `PerfilArtistaScreen`;
   oyente, `OyenteShell`.
@@ -113,7 +117,8 @@ python3 tool/generar_audios_demo.py  # audios de demo de assets/audio/
 ## CI
 
 `.github/workflows/ci.yml` corre la validación del paso 3 en cada PR a `main`
-y en cada push a `main`. Flutter está fijado en 3.47.2. Si el equipo
+y en cada push a `main`, y en otro job los tests de `functions/` con Node
+22. Flutter está fijado en 3.47.2. Si el equipo
 actualiza Flutter, cambiá la versión ahí también.
 
 `integration_test/` no corre en CI: necesita un dispositivo o emulador.

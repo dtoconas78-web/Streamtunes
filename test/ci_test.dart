@@ -30,4 +30,11 @@ void main() {
           'el CI sin que cambie el código',
     );
   });
+
+  test('corre los tests de las Cloud Functions con Node 22', () {
+    expect(ci, contains('working-directory: functions'));
+    expect(ci, contains('node-version: 22'));
+    expect(ci, contains('run: npm ci'));
+    expect(ci, contains('run: npm test'));
+  });
 }
